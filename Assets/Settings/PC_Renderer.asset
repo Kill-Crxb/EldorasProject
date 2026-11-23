@@ -37,17 +37,28 @@ MonoBehaviour:
     characterIdMin: 0.5
     target: 0
     characterThickness: 1.2
-    colorFromSurface: 0.6
+    colorFromSurface: 0.8
     surfaceDarkness: 0.35
     depthStrength: 1
     depthThreshold: 0.02
     depthGrazingBias: 12
     normalStrength: 1
     normalThreshold: 0.4
+    characterNormalStrength: 0.5
+    characterNormalThreshold: 1
     idStrength: 1
     idThreshold: 0.02
     fadeStart: 40
     fadeEnd: 120
+    grassId: 0.25
+    grassNoise: {fileID: 0}
+    grassNoiseScale: 0.15
+    grassNoiseThreshold: 0.5
+    grassNoiseSoftness: 0.1
+    grassStrength: 1
+    grassFade: 0.5
+    grassFadeSoftness: 0.187
+    grassOwnDepth: 0.05
 --- !u!114 &11400000
 MonoBehaviour:
   m_ObjectHideFlags: 0

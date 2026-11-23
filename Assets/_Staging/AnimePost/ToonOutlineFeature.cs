@@ -70,6 +70,23 @@ public class ToonOutlineFeature : ScriptableRendererFeature
         [Tooltip("Distance fade for the whole effect, in metres.")]
         public float fadeStart = 40f;
         public float fadeEnd = 120f;
+
+        [Header("Grass - patchy lines from a world-space noise")]
+        [Tooltip("Object ID the grass material writes at the root. Grass uses this to this + 0.2 (height rides on top), so keep it below Character Id Min - 0.2.")]
+        [Range(0f, 1f)] public float grassId = 0.25f;
+        [Tooltip("R channel masks grass lines. Empty = full lines on grass.")]
+        public Texture2D grassNoise;
+        [Tooltip("Noise tiling per metre. Lower = bigger patches.")]
+        public float grassNoiseScale = 0.15f;
+        [Range(0f, 1f)] public float grassNoiseThreshold = 0.5f;
+        [Range(0f, 0.5f)] public float grassNoiseSoftness = 0.1f;
+        [Range(0f, 1f)] public float grassStrength = 1f;
+        [Tooltip("Fades grass lines from the root up. 0 = full blade, 1 = no lines.")]
+        [Range(0f, 1f)] public float grassFade = 0f;
+        [Tooltip("Height of the fade's soft edge, as a share of the blade.")]
+        [Range(0.01f, 1f)] public float grassFadeSoftness = 0.3f;
+        [Tooltip("Grass owns an edge when it is within this share of the nearest depth. Raise if root lines survive the fade; lower if lines on rocks in front of grass start fading.")]
+        [Range(0f, 0.3f)] public float grassOwnDepth = 0.05f;
     }
 
     [SerializeField] Shader shader;
@@ -126,6 +143,15 @@ public class ToonOutlinePass : ScriptableRenderPass
     static readonly int CharacterThicknessId = Shader.PropertyToID("_CharacterThickness");
     static readonly int ColorFromSurfaceId = Shader.PropertyToID("_ColorFromSurface");
     static readonly int SurfaceDarknessId = Shader.PropertyToID("_SurfaceDarkness");
+    static readonly int GrassIdId = Shader.PropertyToID("_GrassId");
+    static readonly int GrassNoiseId = Shader.PropertyToID("_GrassNoise");
+    static readonly int GrassNoiseScaleId = Shader.PropertyToID("_GrassNoiseScale");
+    static readonly int GrassNoiseThresholdId = Shader.PropertyToID("_GrassNoiseThreshold");
+    static readonly int GrassNoiseSoftnessId = Shader.PropertyToID("_GrassNoiseSoftness");
+    static readonly int GrassStrengthId = Shader.PropertyToID("_GrassStrength");
+    static readonly int GrassFadeId = Shader.PropertyToID("_GrassFade");
+    static readonly int GrassFadeSoftnessId = Shader.PropertyToID("_GrassFadeSoftness");
+    static readonly int GrassOwnDepthId = Shader.PropertyToID("_GrassOwnDepth");
 
     readonly Material material;
     readonly ToonOutlineFeature.Settings settings;
@@ -164,6 +190,15 @@ public class ToonOutlinePass : ScriptableRenderPass
         material.SetFloat(CharacterThicknessId, settings.characterThickness);
         material.SetFloat(ColorFromSurfaceId, settings.colorFromSurface);
         material.SetFloat(SurfaceDarknessId, settings.surfaceDarkness);
+        material.SetFloat(GrassIdId, settings.grassId);
+        material.SetTexture(GrassNoiseId, settings.grassNoise != null ? settings.grassNoise : Texture2D.whiteTexture);
+        material.SetFloat(GrassNoiseScaleId, settings.grassNoiseScale);
+        material.SetFloat(GrassNoiseThresholdId, settings.grassNoiseThreshold);
+        material.SetFloat(GrassNoiseSoftnessId, settings.grassNoiseSoftness);
+        material.SetFloat(GrassStrengthId, settings.grassStrength);
+        material.SetFloat(GrassFadeId, settings.grassFade);
+        material.SetFloat(GrassFadeSoftnessId, settings.grassFadeSoftness);
+        material.SetFloat(GrassOwnDepthId, settings.grassOwnDepth);
 
         TextureHandle source = resourceData.activeColorTexture;
 

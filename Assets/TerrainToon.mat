@@ -79,6 +79,7 @@ Material:
     m_Floats:
     - _AdditionalLightScale: 0.25
     - _Bands: 1
+    - _BlendSharpness: 1
     - _FaceShadowLift: 0.5
     - _HeightTransition: 0.1
     - _IndirectStrength: 0.3

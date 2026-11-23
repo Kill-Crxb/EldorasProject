@@ -45,10 +45,28 @@ Shader "NinjaGame/ToonOutlinePost"
             float  _CharacterThickness;
             float  _ColorFromSurface;
             float  _SurfaceDarkness;
+            float  _GrassId;
+            float  _GrassNoiseScale;
+            float  _GrassNoiseThreshold;
+            float  _GrassNoiseSoftness;
+            float  _GrassStrength;
+            float  _GrassFade;
+            float  _GrassFadeSoftness;
+            float  _GrassOwnDepth;
+
+            // Grass writes its ID plus blade height × this (StylizedGrass DepthNormals).
+            #define GrassIdBand 0.2
+
+            TEXTURE2D(_GrassNoise);
 
             float SoftEdge(float threshold, float gradient)
             {
                 return smoothstep(threshold, threshold * (1.0 + _EdgeSoftness) + 1e-5, gradient);
+            }
+
+            float InGrassBand(half id)
+            {
+                return step(_GrassId - 0.01, id) * step(id, _GrassId + GrassIdBand + 0.01);
             }
 
             float SampleEyeDepth(float2 uv)
@@ -113,7 +131,9 @@ Shader "NinjaGame/ToonOutlinePost"
                 float normalStrength = lerp(_NormalStrength, _CharacterNormalStrength, centerIsCharacter);
                 float normalEdge = SoftEdge(normalThreshold, normalGradient) * normalStrength;
 
-                float idGap = max(abs(i1 - i0), abs(i3 - i2));
+                // Grass IDs carry blade height, so two grass pixels differ without being
+                // different objects. Their gap is ignored; depth draws their silhouettes.
+                float idGap = max(abs(i1 - i0) * (1.0 - InGrassBand(i0) * InGrassBand(i1)), abs(i3 - i2) * (1.0 - InGrassBand(i2) * InGrassBand(i3)));
                 float idEdge = SoftEdge(_IDThreshold, idGap) * _IDStrength;
 
                 float edge = max(max(depthEdge, normalEdge), idEdge);
@@ -123,6 +143,40 @@ Shader "NinjaGame/ToonOutlinePost"
                 float maxId = max(max(max(i0, i1), max(i2, i3)), ic);
                 float isCharacter = step(_CharacterIdMin, maxId);
                 edge *= lerp(_TargetWeights.x, _TargetWeights.y, isCharacter);
+
+                // Grass lines break into patches. The nearest grass sample owns the edge
+                // when it sits at about the nearest depth: at a blade's root the ground just
+                // in front is a hair closer, and must not claim the line as plain terrain. A
+                // rock well in front of the field still keeps its line. World XZ, so the
+                // patches stay put as the camera moves.
+                float gd0 = lerp(1e6, d0, InGrassBand(i0));
+                float gd1 = lerp(1e6, d1, InGrassBand(i1));
+                float gd2 = lerp(1e6, d2, InGrassBand(i2));
+                float gd3 = lerp(1e6, d3, InGrassBand(i3));
+
+                float2 nearUV = gd0 < gd1 ? uv0 : uv1;
+                half nearId = gd0 < gd1 ? i0 : i1;
+                float grassDepth = min(gd0, gd1);
+                nearUV = gd2 < grassDepth ? uv2 : nearUV;
+                nearId = gd2 < grassDepth ? i2 : nearId;
+                grassDepth = min(grassDepth, gd2);
+                nearUV = gd3 < grassDepth ? uv3 : nearUV;
+                nearId = gd3 < grassDepth ? i3 : nearId;
+                grassDepth = min(grassDepth, gd3);
+
+                float nearDepth = min(min(d0, d1), min(d2, d3));
+
+                float3 nearWS = ComputeWorldSpacePosition(nearUV, SampleSceneDepth(nearUV), UNITY_MATRIX_I_VP);
+                half grassNoise = SAMPLE_TEXTURE2D_LOD(_GrassNoise, sampler_LinearRepeat, nearWS.xz * _GrassNoiseScale, 0).r;
+                float grassPatch = smoothstep(_GrassNoiseThreshold - _GrassNoiseSoftness, _GrassNoiseThreshold + _GrassNoiseSoftness + 1e-5, grassNoise) * _GrassStrength;
+
+                // Fade from the root up: the cutoff rises with the slider and clears the tip at 1.
+                float bladeHeight = saturate((nearId - _GrassId) / GrassIdBand);
+                float fadeCutoff = _GrassFade * (1.0 + _GrassFadeSoftness);
+                grassPatch *= smoothstep(fadeCutoff - _GrassFadeSoftness, fadeCutoff, bladeHeight);
+
+                float isGrass = step(grassDepth, nearDepth * (1.0 + _GrassOwnDepth));
+                edge *= lerp(1.0, grassPatch, isGrass * (1.0 - isCharacter));
 
                 // Fades the whole effect, not just one term. Distant characters stop
                 // collecting fussy linework instead of turning into a scribble.

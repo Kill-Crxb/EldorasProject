@@ -21,6 +21,9 @@ Shader "Custom/Stylized Terrain Grass"
 
         _Cutoff ("Alpha Cutoff", Range(0,1)) = 0.5
 
+        [Header(Outline)]
+        _ObjectID ("Object ID (grass band for edge lines)", Range(0,1)) = 0.25
+
         [Header(Terrain Root Blend)]
         [Toggle(_TERRAIN_ROOT_BLEND)] _UseRootBlend ("Blend Root Into Terrain", Float) = 0
         _RootBlendHeight ("Root Blend Height", Range(0.01, 1)) = 0.25
@@ -83,57 +86,12 @@ Shader "Custom/Stylized Terrain Grass"
         Cull Off
         ZWrite On
 
-        Pass
-        {
-            Name "Grass"
-
-            Tags
-            {
-                "LightMode" = "UniversalForward"
-            }
-
-            HLSLPROGRAM
-
-            #pragma vertex Vert
-            #pragma fragment Frag
-
-            #pragma multi_compile_instancing
-
-            #pragma shader_feature_local_fragment _TERRAIN_ROOT_BLEND
-            #pragma shader_feature_local_fragment _USE_ENV_RAMP
-            #pragma shader_feature_local_fragment _MACRO_TINT
-
-            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
-            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
+        HLSLINCLUDE
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
             TEXTURE2D(_MainTex);
             SAMPLER(sampler_MainTex);
-            TEXTURE2D(_EnvRamp);  SAMPLER(sampler_EnvRamp);
-            TEXTURE2D(_MacroMap); SAMPLER(sampler_MacroMap);
-
-            // Set by a zone volume; alpha 0 (never set) keeps the material's Shade Tint.
-            half4 _ZoneShadeTint;
-
-            // Globals, pushed by TerrainColorGlobals on the Terrain object. Not in
-            // UnityPerMaterial - globals in there break the SRP Batcher.
-            TEXTURE2D(_TerrainControl);
-            TEXTURE2D(_TerrainLayerTex0);
-            TEXTURE2D(_TerrainLayerTex1);
-            TEXTURE2D(_TerrainLayerTex2);
-            TEXTURE2D(_TerrainLayerTex3);
-
-            float4 _TerrainOriginSize;
-            float4 _TerrainLayerTiling0;
-            float4 _TerrainLayerTiling1;
-            float4 _TerrainLayerTiling2;
-            float4 _TerrainLayerTiling3;
-            half4  _TerrainLayerTint0;
-            half4  _TerrainLayerTint1;
-            half4  _TerrainLayerTint2;
-            half4  _TerrainLayerTint3;
 
             CBUFFER_START(UnityPerMaterial)
 
@@ -183,28 +141,14 @@ Shader "Custom/Stylized Terrain Grass"
                 float _GustScale;
                 float _GustSpeed;
 
+                half _ObjectID;
+
             CBUFFER_END
-
-            #define CRAB_TOON_ENV
-            #include "Packages/com.crxb.crabsystem/Runtime/Rendering/Shaders/CrabToonLighting.hlsl"
-
 
             struct Attributes
             {
                 float4 positionOS : POSITION;
                 float2 uv         : TEXCOORD0;
-
-                UNITY_VERTEX_INPUT_INSTANCE_ID
-            };
-
-
-            struct Varyings
-            {
-                float4 positionCS : SV_POSITION;
-                float2 uv         : TEXCOORD0;
-                float3 positionWS : TEXCOORD1;
-                float heightFactor: TEXCOORD2;
-                float3 windPositionWS : TEXCOORD3;
 
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
@@ -235,34 +179,6 @@ Shader "Custom/Stylized Terrain Grass"
                 float cd = lerp(c, d, f.x);
 
                 return lerp(ab, cd, f.y);
-            }
-
-
-            // The ground colour under a blade: the terrain's splat weights applied to its
-            // layer textures, at the layer tiling the terrain itself uses. Shared inline
-            // samplers rather than one per texture - five own samplers would eat the
-            // D3D11 budget for no gain.
-            half3 SampleTerrainLayer(TEXTURE2D_PARAM(tex, samp), float2 worldXZ, float4 tiling, half4 tint)
-            {
-                float2 uv = (worldXZ + tiling.zw) / max(tiling.xy, 1e-4);
-                return SAMPLE_TEXTURE2D(tex, samp, uv).rgb * tint.rgb;
-            }
-
-
-            half3 SampleTerrainColor(float3 positionWS)
-            {
-                float2 localXZ = positionWS.xz - _TerrainOriginSize.xy;
-                float2 controlUV = localXZ / max(_TerrainOriginSize.zw, 1e-4);
-
-                half4 control = SAMPLE_TEXTURE2D(_TerrainControl, sampler_LinearClamp, controlUV);
-
-                half3 ground = SampleTerrainLayer(TEXTURE2D_ARGS(_TerrainLayerTex0, sampler_TrilinearRepeat), localXZ, _TerrainLayerTiling0, _TerrainLayerTint0) * control.r;
-                ground += SampleTerrainLayer(TEXTURE2D_ARGS(_TerrainLayerTex1, sampler_TrilinearRepeat), localXZ, _TerrainLayerTiling1, _TerrainLayerTint1) * control.g;
-                ground += SampleTerrainLayer(TEXTURE2D_ARGS(_TerrainLayerTex2, sampler_TrilinearRepeat), localXZ, _TerrainLayerTiling2, _TerrainLayerTint2) * control.b;
-                ground += SampleTerrainLayer(TEXTURE2D_ARGS(_TerrainLayerTex3, sampler_TrilinearRepeat), localXZ, _TerrainLayerTiling3, _TerrainLayerTint3) * control.a;
-
-                half total = control.r + control.g + control.b + control.a;
-                return ground / max(total, 1e-4);
             }
 
 
@@ -308,6 +224,157 @@ Shader "Custom/Stylized Terrain Grass"
             }
 
 
+            // Depth and normals for the prepass, so the screen-space outline and depth
+            // effects see the field. Same wind and clip as the forward pass, or the
+            // lines trace where the blades used to be.
+            struct DepthVaryings
+            {
+                float4 positionCS : SV_POSITION;
+                float2 uv         : TEXCOORD0;
+                float  height     : TEXCOORD1;
+
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+
+
+            // 0 at the root, 1 at the tip. Falls back to the UV for meshes authored
+            // without a height.
+            float BladeHeight(float3 positionOS, float2 uv)
+            {
+                return _GrassHeight > 0.001 ? saturate(positionOS.y / _GrassHeight) : uv.y;
+            }
+
+
+            DepthVaryings DepthVert(Attributes IN)
+            {
+                DepthVaryings OUT;
+
+                UNITY_SETUP_INSTANCE_ID(IN);
+                UNITY_TRANSFER_INSTANCE_ID(IN, OUT);
+
+                float3 positionWS = TransformObjectToWorld(IN.positionOS.xyz);
+                positionWS += CalculateWind(IN.positionOS.xyz, positionWS);
+
+                OUT.positionCS = TransformWorldToHClip(positionWS);
+                OUT.uv = TRANSFORM_TEX(IN.uv, _MainTex);
+                OUT.height = BladeHeight(IN.positionOS.xyz, IN.uv);
+
+                return OUT;
+            }
+
+
+            float DepthOnlyFrag(DepthVaryings IN) : SV_Target
+            {
+                clip(SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, IN.uv).a - _Cutoff);
+                return IN.positionCS.z;
+            }
+
+
+            // Up normal, as the grass is lit: the field draws no crease lines of its own,
+            // only silhouettes. Alpha carries the Object ID plus the blade height across a
+            // 0.2 band (GrassIdBand in ToonOutlinePost), so the outline can fade lines
+            // from the root up.
+            half4 DepthNormalsFrag(DepthVaryings IN) : SV_Target
+            {
+                clip(SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, IN.uv).a - _Cutoff);
+                return half4(0, 1, 0, _ObjectID + saturate(IN.height) * 0.2);
+            }
+
+        ENDHLSL
+
+        Pass
+        {
+            Name "Grass"
+
+            Tags
+            {
+                "LightMode" = "UniversalForward"
+            }
+
+            HLSLPROGRAM
+
+            #pragma vertex Vert
+            #pragma fragment Frag
+
+            #pragma multi_compile_instancing
+
+            #pragma shader_feature_local_fragment _TERRAIN_ROOT_BLEND
+            #pragma shader_feature_local_fragment _USE_ENV_RAMP
+            #pragma shader_feature_local_fragment _MACRO_TINT
+
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
+
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+
+            TEXTURE2D(_EnvRamp);  SAMPLER(sampler_EnvRamp);
+            TEXTURE2D(_MacroMap); SAMPLER(sampler_MacroMap);
+
+            // Set by a zone volume; alpha 0 (never set) keeps the material's Shade Tint.
+            half4 _ZoneShadeTint;
+
+            // Globals, pushed by TerrainColorGlobals on the Terrain object. Not in
+            // UnityPerMaterial - globals in there break the SRP Batcher.
+            TEXTURE2D(_TerrainControl);
+            TEXTURE2D(_TerrainLayerTex0);
+            TEXTURE2D(_TerrainLayerTex1);
+            TEXTURE2D(_TerrainLayerTex2);
+            TEXTURE2D(_TerrainLayerTex3);
+
+            float4 _TerrainOriginSize;
+            float4 _TerrainLayerTiling0;
+            float4 _TerrainLayerTiling1;
+            float4 _TerrainLayerTiling2;
+            float4 _TerrainLayerTiling3;
+            half4  _TerrainLayerTint0;
+            half4  _TerrainLayerTint1;
+            half4  _TerrainLayerTint2;
+            half4  _TerrainLayerTint3;
+
+            #define CRAB_TOON_ENV
+            #include "Packages/com.crxb.crabsystem/Runtime/Rendering/Shaders/CrabToonLighting.hlsl"
+
+
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float2 uv         : TEXCOORD0;
+                float3 positionWS : TEXCOORD1;
+                float heightFactor: TEXCOORD2;
+                float3 windPositionWS : TEXCOORD3;
+
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+
+
+            // The ground colour under a blade: the terrain's splat weights applied to its
+            // layer textures, at the layer tiling the terrain itself uses. Shared inline
+            // samplers rather than one per texture - five own samplers would eat the
+            // D3D11 budget for no gain.
+            half3 SampleTerrainLayer(TEXTURE2D_PARAM(tex, samp), float2 worldXZ, float4 tiling, half4 tint)
+            {
+                float2 uv = (worldXZ + tiling.zw) / max(tiling.xy, 1e-4);
+                return SAMPLE_TEXTURE2D(tex, samp, uv).rgb * tint.rgb;
+            }
+
+
+            half3 SampleTerrainColor(float3 positionWS)
+            {
+                float2 localXZ = positionWS.xz - _TerrainOriginSize.xy;
+                float2 controlUV = localXZ / max(_TerrainOriginSize.zw, 1e-4);
+
+                half4 control = SAMPLE_TEXTURE2D(_TerrainControl, sampler_LinearClamp, controlUV);
+
+                half3 ground = SampleTerrainLayer(TEXTURE2D_ARGS(_TerrainLayerTex0, sampler_TrilinearRepeat), localXZ, _TerrainLayerTiling0, _TerrainLayerTint0) * control.r;
+                ground += SampleTerrainLayer(TEXTURE2D_ARGS(_TerrainLayerTex1, sampler_TrilinearRepeat), localXZ, _TerrainLayerTiling1, _TerrainLayerTint1) * control.g;
+                ground += SampleTerrainLayer(TEXTURE2D_ARGS(_TerrainLayerTex2, sampler_TrilinearRepeat), localXZ, _TerrainLayerTiling2, _TerrainLayerTint2) * control.b;
+                ground += SampleTerrainLayer(TEXTURE2D_ARGS(_TerrainLayerTex3, sampler_TrilinearRepeat), localXZ, _TerrainLayerTiling3, _TerrainLayerTint3) * control.a;
+
+                half total = control.r + control.g + control.b + control.a;
+                return ground / max(total, 1e-4);
+            }
+
+
             Varyings Vert(Attributes IN)
             {
                 Varyings OUT;
@@ -323,8 +390,7 @@ Shader "Custom/Stylized Terrain Grass"
 
                 OUT.positionWS = TransformObjectToWorld(positionOS);
 
-                float heightFactor = _GrassHeight > 0.001 ? saturate(positionOS.y / _GrassHeight) : IN.uv.y;
-                OUT.heightFactor = heightFactor;
+                OUT.heightFactor = BladeHeight(positionOS, IN.uv);
 
                 OUT.positionCS = TransformWorldToHClip(positionWS);
 
@@ -356,7 +422,9 @@ Shader "Custom/Stylized Terrain Grass"
 
                 half3 blendedColor = lerp(_BaseColor.rgb, _NoiseColor.rgb, saturate(colorNoise));
 
-                float hFactor = pow(IN.heightFactor, _GradientPower);
+                // saturate again: interpolation can land a hair below 0 at the root, and
+                // pow of a negative is NaN, which Bloom spreads into a white flash.
+                float hFactor = pow(saturate(IN.heightFactor), _GradientPower);
                 half3 verticalGradient = lerp(_BaseColor.rgb * _RootDarkness, blendedColor * _TipLightness, hFactor);
 
                 grass.rgb *= verticalGradient;
@@ -399,6 +467,44 @@ Shader "Custom/Stylized Terrain Grass"
 
                 return grass;
             }
+
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthOnly"
+
+            Tags
+            {
+                "LightMode" = "DepthOnly"
+            }
+
+            ColorMask R
+
+            HLSLPROGRAM
+
+            #pragma vertex DepthVert
+            #pragma fragment DepthOnlyFrag
+            #pragma multi_compile_instancing
+
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthNormals"
+
+            Tags
+            {
+                "LightMode" = "DepthNormals"
+            }
+
+            HLSLPROGRAM
+
+            #pragma vertex DepthVert
+            #pragma fragment DepthNormalsFrag
+            #pragma multi_compile_instancing
 
             ENDHLSL
         }

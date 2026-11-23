@@ -64,7 +64,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _Cloth2Tex:
-        m_Texture: {fileID: 2800000, guid: 354fe4cb2eeb11c2b93506f7ba91008c, type: 3}
+        m_Texture: {fileID: 2800000, guid: 49087230cb8c062a0afa5efd67830e71, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _Cloth3Tex:
@@ -267,7 +267,7 @@ Material:
     - _Cloth1Params: {r: 0, g: 1, b: 1, a: 1}
     - _Cloth1Tint: {r: 1, g: 1, b: 1, a: 0}
     - _Cloth2Params: {r: 1, g: 1, b: 1, a: 1}
-    - _Cloth2Tint: {r: 1, g: 1, b: 1, a: 0.5019608}
+    - _Cloth2Tint: {r: 1, g: 1, b: 1, a: 0.9019608}
     - _Cloth3Params: {r: 0, g: 1, b: 1, a: 1}
     - _Cloth3Tint: {r: 1, g: 1, b: 1, a: 0}
     - _Cloth4Params: {r: 0, g: 1, b: 1, a: 1}
