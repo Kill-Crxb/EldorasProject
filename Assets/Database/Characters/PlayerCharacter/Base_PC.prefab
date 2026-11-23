@@ -1560,6 +1560,7 @@ MonoBehaviour:
   currentXP: 0
   baseXPRequired: 100
   xpExponent: 1.5
+  corePoints: {fileID: 11400000, guid: 9e4a2c6b8d0f4a1c3e5b7d9f1a2c4e6b, type: 2}
 --- !u!1 &2281382615982912728
 GameObject:
   m_ObjectHideFlags: 0

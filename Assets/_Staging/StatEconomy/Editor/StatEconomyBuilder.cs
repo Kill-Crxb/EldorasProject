@@ -9,7 +9,7 @@ using UnityEngine;
 // Tools > Crab > Stats > Apply Stat Economy. Staging: graduates with the stat economy (Stat_Economy.md, adopted by
 // Crxb 13 Nov night from the 11 Nov proposal). Re-running rewrites the same assets.
 //   Pool packages: each core pays its pool at 5 / 10 / 15 / 20 (CoreDerivation). Health is Endurance's now, and
-//                  Regeneration is Body's. Sizes from the proposal §6.
+//                  Regeneration is Body's. Sizes from the proposal §6; Health +15 / +15 / +10 / +10 (Level_Stat_Plan, 23 Nov).
 //   Heavy armour:  the heavy set pieces shrink from 6d4 + 6 to 4d4 + 2 (about +6 net MP, from +14).
 //   Keen Eye:      a common trait gives a secondary, not a core: Insight +1 becomes Cunning +1.
 
@@ -31,7 +31,7 @@ public static class StatEconomyBuilder
 
     private static readonly Package[] Packages =
     {
-        new Package { core = StatIds.Endurance, pool = "character.max_health", amounts = new float[] { 10, 15, 20, 25 } },
+        new Package { core = StatIds.Endurance, pool = "character.max_health", amounts = new float[] { 15, 15, 10, 10 } },
         new Package { core = StatIds.Body, pool = "character.max_regeneration", amounts = new float[] { 5, 5, 5, 5 } },
         new Package { core = StatIds.Spirit, pool = "character.max_stamina", amounts = new float[] { 5, 5, 5, 5 } },
         new Package { core = StatIds.Mind, pool = "character.max_mana", amounts = new float[] { 5, 5, 5, 5 } },

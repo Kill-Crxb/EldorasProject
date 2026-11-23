@@ -15,4 +15,4 @@ MonoBehaviour:
   displayName: 
   targetStatIds:
   - character.max_health
-  amount: 20
+  amount: 10
