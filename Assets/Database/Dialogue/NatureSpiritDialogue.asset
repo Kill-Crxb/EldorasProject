@@ -19,3 +19,8 @@ MonoBehaviour:
     itemsToGive: []
     onceOnly: 0
     onceOnlyId: 
+  - optionText: Restore me.
+    actionType: 3
+    itemsToGive: []
+    onceOnly: 0
+    onceOnlyId: 

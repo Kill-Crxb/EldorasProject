@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::VendorDefinition
   vendorId: nature_spirit
   displayName: Nature Spirit
-  currencyItemId: 
+  currencyItemId: coin
   margin: 0
   buysFromPlayer: 1
   shelfWidth: 12
