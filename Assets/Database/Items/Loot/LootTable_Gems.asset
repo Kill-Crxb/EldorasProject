@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dfb7991a40a848668705220245012bd9, type: 3}
+  m_Name: LootTable_Gems
+  m_EditorClassIdentifier: Assembly-CSharp::CrabSystem.LootTable
+  always: []
+  mainRolls: 1
+  main:
+  - weight: 32
+    itemId: sapphire
+    subTable: {fileID: 0}
+    quantity:
+      dice: 0
+      faces: 6
+      flat: 1
+  - weight: 16
+    itemId: emerald
+    subTable: {fileID: 0}
+    quantity:
+      dice: 0
+      faces: 6
+      flat: 1
+  - weight: 8
+    itemId: ruby
+    subTable: {fileID: 0}
+    quantity:
+      dice: 0
+      faces: 6
+      flat: 1
+  - weight: 2
+    itemId: diamond
+    subTable: {fileID: 0}
+    quantity:
+      dice: 0
+      faces: 6
+      flat: 1
+  tertiary: []

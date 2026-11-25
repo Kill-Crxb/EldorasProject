@@ -79,7 +79,6 @@ MonoBehaviour:
   onlyDetectHostiles: 1
   enableMemory: 1
   memoryDuration: 5
-  debugMode: 0
   drawGizmos: 1
 --- !u!114 &98808407704975196
 MonoBehaviour:
@@ -111,6 +110,60 @@ MonoBehaviour:
   resumeAfterInterrupt: 1
   interruptContextTimeout: 2
   debugMode: 0
+--- !u!1 &5558120422169362837
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1729562129893391522}
+  - component: {fileID: 3420476668020307578}
+  m_Layer: 0
+  m_Name: Loot_Module
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1729562129893391522
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5558120422169362837}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 28262441186678593}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3420476668020307578
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5558120422169362837}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4eb754f8d7c4a5bbf0e5e74f757cc47, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CrabSystem.LootModule
+  table: {fileID: 11400000, guid: 446c037752554944eaaea526db943f8b, type: 2}
+  xp: 25
+  ownerOnlySeconds: 60
+  corpseSeconds: 180
+  lootMarker: {fileID: 2961430855715524022, guid: 2737563c3c0090b08bcdb05af2d6c726, type: 3}
+  markerOffset: {x: 0, y: 0.3, z: 0}
+  xpColor: {r: 0.55, g: 0.85, b: 1, a: 1}
+  levelColor: {r: 1, g: 0.85, b: 0.3, a: 1}
+  textScale: 0.6
+  textHeight: 1.8
 --- !u!1001 &8381604915940855994
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -199,6 +252,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Rabbit
       objectReference: {fileID: 0}
+    - target: {fileID: 4473629046579420901, guid: b6266f3c50a0a404e83cdf5b599a7683, type: 3}
+      propertyPath: m_Layer
+      value: 14
+      objectReference: {fileID: 0}
     - target: {fileID: 5083078098294365350, guid: b6266f3c50a0a404e83cdf5b599a7683, type: 3}
       propertyPath: m_Height
       value: 1
@@ -277,6 +334,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8373627434070198267, guid: b6266f3c50a0a404e83cdf5b599a7683, type: 3}
       insertIndex: -1
       addedObject: {fileID: 6591358618024814319}
+    - targetCorrespondingSourceObject: {fileID: 8373627434070198267, guid: b6266f3c50a0a404e83cdf5b599a7683, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1729562129893391522}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 4161431986582699676, guid: b6266f3c50a0a404e83cdf5b599a7683, type: 3}
       insertIndex: -1
