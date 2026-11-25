@@ -1,0 +1,168 @@
+#pragma kernel Step
+
+// Character displacement field around the snapped map centre.
+// R grass trample, G fog stir (both 0..1). BA push direction in xz (-1..1).
+// Strengths stay unsigned: the texture is read bilinear, so a sign that flips
+// between texels averages to 0 and draws a dead line down every trail.
+// One pass per frame: carry the previous frame across the scroll (the fog
+// channels also drift with the fog's wind), fade each channel at its own rate,
+// let fog billowing in fill the stir back, then stamp the movers (capsules from last to current
+// position, so fast movers leave no gaps) and the live waves: rings that grow
+// outward, or fronts that sweep across an arc the way a blade travels.
+
+struct Stamp
+{
+    float4 segment;  // xy previous xz, zw current xz
+    float4 shape;    // x radius (m), y strength
+};
+
+struct WaveStamp
+{
+    float4 centreForward;  // xy centre xz, zw forward xz
+    float4 ring;           // x radius (now for a ring, full for a sweep), y thickness, z cos of half the arc, w sweep (0 ring, +1 ccw, -1 cw)
+    float4 strength;       // x grass, y fog, z sweep front angle (radians from forward, + to the left)
+    float4 falloff;        // x full travel (m), y power
+};
+
+// Sharpness of a wave's arc edge, in cosine: the edge softens over about 1/8.
+#define ARC_EDGE 8.0
+#define TAU 6.28318530718
+
+#include "Assets/_Staging/GroundFog/FogNoise.hlsl"
+
+Texture2D<float4> _Previous;
+RWTexture2D<float4> _Result;
+StructuredBuffer<Stamp> _Stamps;
+StructuredBuffer<WaveStamp> _Waves;
+int _StampCount;
+int _WaveCount;
+float4 _Scroll;      // xy texels the centre moved since last frame
+float4 _Area;        // xy centre xz, z half extent (m), w resolution
+float4 _Fade;        // x grass, y fog: loss this frame
+float4 _Drift;       // xy fog drift this frame, in texels
+float4 _Flow;        // x refill per unit of density gained (0 off)
+float4 _FogNoise;    // x noise scale, y warp, z time now, w time last frame
+float4 _FogWind;     // xy fog wind (m/s)
+
+SamplerState linearClampSampler;
+
+float2 TexelToWorld(uint2 id)
+{
+    float2 uv = (id + 0.5) / _Area.w;
+    return _Area.xy + (uv - 0.5) * 2.0 * _Area.z;
+}
+
+float4 Carried(int2 id)
+{
+    int2 src = id + (int2)_Scroll.xy;
+    int res = (int)_Area.w;
+    if (any(src < 0) || any(src >= res))
+        return float4(0, 0, 0, 0);
+    return _Previous[src];
+}
+
+// Strongest mark wins per channel; direction follows the newest mark through a
+// texel, weighted by how close it passed.
+float4 Mark(float4 v, float w, float2 dir, float grass, float fog)
+{
+    v.rg = max(v.rg, w * float2(grass, fog));
+    v.ba = lerp(v.ba, dir, w);
+    return v;
+}
+
+float4 StampMover(float4 v, float2 xz, Stamp s)
+{
+    float2 a = s.segment.xy;
+    float2 ab = s.segment.zw - a;
+    float t = saturate(dot(xz - a, ab) / max(dot(ab, ab), 1e-6));
+    float2 away = xz - (a + ab * t);
+    float dist = length(away);
+
+    float w = saturate(1.0 - dist / s.shape.x);
+    if (w <= 0.0)
+        return v;
+
+    return Mark(v, w * w, away / max(dist, 1e-4), s.shape.y, s.shape.y);
+}
+
+float RingFront(float dist, WaveStamp s)
+{
+    return saturate(1.0 - abs(dist - s.ring.x) / s.ring.y);
+}
+
+// Thickness is measured along the arc, in metres, so the front is as wide at the
+// tip of the reach as next to the body.
+float SweepFront(float dist, float2 radial, float2 forward, WaveStamp s)
+{
+    float angle = atan2(forward.x * radial.y - forward.y * radial.x, dot(forward, radial));
+    float gap = angle - s.strength.z;
+    gap -= TAU * round(gap / TAU);
+    float across = saturate(1.0 - abs(gap) * dist / s.ring.y);
+    float within = saturate((s.ring.x - dist) / s.ring.y);
+    return across * within;
+}
+
+float4 StampWave(float4 v, float2 xz, WaveStamp s)
+{
+    float2 offset = xz - s.centreForward.xy;
+    float dist = length(offset);
+    float2 radial = offset / max(dist, 1e-4);
+    float2 forward = s.centreForward.zw;
+    float sweep = s.ring.w;
+
+    float front = sweep == 0.0 ? RingFront(dist, s) : SweepFront(dist, radial, forward, s);
+    float inArc = saturate((dot(radial, forward) - s.ring.z) * ARC_EDGE);
+    // Strongest where the wave started, nothing at its full travel, so a ring
+    // leaves a fading splash rather than an evenly filled disc.
+    float fall = pow(saturate(1.0 - dist / max(s.falloff.x, 1e-4)), s.falloff.y);
+    float w = front * inArc * fall;
+    if (w <= 0.0)
+        return v;
+
+    // A ring pushes straight out; a sweep pushes along the swing.
+    float2 dir = sweep == 0.0 ? radial : sweep * float2(-radial.y, radial.x);
+    return Mark(v, w * w, dir, s.strength.x, s.strength.y);
+}
+
+// The fog channels carried along the wind. Bilinear, as the drift is a fraction
+// of a texel a frame; the slight blur reads as the fog smoothing its own holes.
+float4 Drifted(int2 id)
+{
+    float2 uv = (id + _Scroll.xy - _Drift.xy + 0.5) / _Area.w;
+    if (any(uv < 0.0) || any(uv > 1.0))
+        return float4(0, 0, 0, 0);
+    return _Previous.SampleLevel(linearClampSampler, uv, 0);
+}
+
+// How much the fog has just rolled in here: its density gained since last frame.
+float Refill(float2 xz)
+{
+    if (_Flow.x <= 0.0)
+        return 0.0;
+
+    float now = FogDensityAt(xz, _FogNoise.z, _FogNoise.x, _FogNoise.y, _FogWind.xy);
+    float before = FogDensityAt(xz, _FogNoise.w, _FogNoise.x, _FogNoise.y, _FogWind.xy);
+    return max(0.0, now - before) * _Flow.x;
+}
+
+[numthreads(8, 8, 1)]
+void Step(uint3 id : SV_DispatchThreadID)
+{
+    if (id.x >= (uint)_Area.w || id.y >= (uint)_Area.w)
+        return;
+
+    float2 xz = TexelToWorld(id.xy);
+
+    float4 v = Carried(int2(id.xy));
+    v.gba = Drifted(int2(id.xy)).gba;
+    v.rg = max(0.0, v.rg - _Fade.xy);
+    v.g = max(0.0, v.g - Refill(xz));
+
+    for (int i = 0; i < _StampCount; i++)
+        v = StampMover(v, xz, _Stamps[i]);
+
+    for (int j = 0; j < _WaveCount; j++)
+        v = StampWave(v, xz, _Waves[j]);
+
+    _Result[id.xy] = v;
+}

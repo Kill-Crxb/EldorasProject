@@ -1,0 +1,65 @@
+#pragma kernel Density
+
+// Ground fog density field around the snapped fog centre.
+// Domain-warped value-noise fbm in world XZ, scrolled by wind. This kernel is
+// the slot a Stable Fluids sim replaces later: the shells only read _Result.
+
+RWTexture2D<float> _Result;
+float4 _FogCentre;   // xyz snapped centre, w half extent (m)
+float  _DensityRes;
+float  _FogTime;
+float  _NoiseScale;
+float  _Warp;
+float4 _Wind;        // xy drift in m/s
+
+float Hash21(float2 p)
+{
+    p = frac(p * float2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return frac(p.x * p.y);
+}
+
+float ValueNoise(float2 p)
+{
+    float2 i = floor(p);
+    float2 f = frac(p);
+    float2 u = f * f * (3.0 - 2.0 * f);
+    float a = Hash21(i);
+    float b = Hash21(i + float2(1, 0));
+    float c = Hash21(i + float2(0, 1));
+    float d = Hash21(i + float2(1, 1));
+    return lerp(lerp(a, b, u.x), lerp(c, d, u.x), u.y);
+}
+
+float Fbm(float2 p)
+{
+    float sum = 0.0;
+    float amp = 0.5;
+    [unroll]
+    for (int i = 0; i < 4; i++)
+    {
+        sum += amp * ValueNoise(p);
+        p = p * 2.03 + 11.7;
+        amp *= 0.5;
+    }
+    return sum / 0.9375;
+}
+
+[numthreads(8, 8, 1)]
+void Density(uint3 id : SV_DispatchThreadID)
+{
+    if (id.x >= (uint)_DensityRes || id.y >= (uint)_DensityRes)
+        return;
+
+    float2 uv = (id.xy + 0.5) / _DensityRes;
+    float2 xz = _FogCentre.xz + (uv - 0.5) * 2.0 * _FogCentre.w;
+
+    // The warp drifts slower than the body, so billows roll and change shape
+    // instead of sliding across the ground as one sheet.
+    float2 drift = _Wind.xy * _FogTime;
+    float2 q = (xz - drift * 0.6) * _NoiseScale * 0.5;
+    float2 warp = float2(Fbm(q), Fbm(q + 17.3)) - 0.5;
+    float2 p = (xz - drift) * _NoiseScale;
+
+    _Result[id.xy] = Fbm(p + warp * _Warp);
+}

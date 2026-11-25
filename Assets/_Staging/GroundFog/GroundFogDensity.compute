@@ -1,0 +1,26 @@
+#pragma kernel Density
+
+// Ground fog density field around the snapped fog centre. The noise lives in
+// FogNoise.hlsl, shared with the displacement map. The shells only read _Result.
+
+#include "Assets/_Staging/GroundFog/FogNoise.hlsl"
+
+RWTexture2D<float> _Result;
+float4 _FogCentre;   // xyz snapped centre, w half extent (m)
+float  _DensityRes;
+float  _FogTime;
+float  _NoiseScale;
+float  _Warp;
+float4 _Wind;        // xy drift in m/s
+
+[numthreads(8, 8, 1)]
+void Density(uint3 id : SV_DispatchThreadID)
+{
+    if (id.x >= (uint)_DensityRes || id.y >= (uint)_DensityRes)
+        return;
+
+    float2 uv = (id.xy + 0.5) / _DensityRes;
+    float2 xz = _FogCentre.xz + (uv - 0.5) * 2.0 * _FogCentre.w;
+
+    _Result[id.xy] = FogDensityAt(xz, _FogTime, _NoiseScale, _Warp, _Wind.xy);
+}

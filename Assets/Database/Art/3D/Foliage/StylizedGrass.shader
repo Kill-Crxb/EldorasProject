@@ -70,6 +70,10 @@ Shader "Custom/Stylized Terrain Grass"
         _GustStrength ("Gust Strength", Range(0,1)) = 0.25
         _GustScale ("Gust Scale", Float) = 0.08
         _GustSpeed ("Gust Speed", Float) = 0.5
+
+        [Header(Trample  needs a DisplacementMap in the scene)]
+        _TrampleStrength ("Trample Lean (m)", Float) = 0.5
+        _TrampleFlatten ("Trample Flatten", Range(0,1)) = 0.6
     }
 
     SubShader
@@ -141,9 +145,14 @@ Shader "Custom/Stylized Terrain Grass"
                 float _GustScale;
                 float _GustSpeed;
 
+                float _TrampleStrength;
+                float _TrampleFlatten;
+
                 half _ObjectID;
 
             CBUFFER_END
+
+            #include "Assets/_Staging/Displacement/CrabDisplacement.hlsl"
 
             struct Attributes
             {
@@ -182,22 +191,19 @@ Shader "Custom/Stylized Terrain Grass"
             }
 
 
+            // 0 at the root, 1 at the tip, curved by Bend Power.
+            float HeightMask(float3 positionOS)
+            {
+                float h = _GrassHeight > 0.001 ? saturate(positionOS.y / _GrassHeight) : 1.0;
+                return pow(h, _BendPower);
+            }
+
+
             float3 CalculateWind(
                 float3 positionOS,
                 float3 positionWS)
             {
-                float heightMask;
-
-                if (_GrassHeight > 0.001)
-                {
-                    heightMask = saturate(positionOS.y / _GrassHeight);
-                }
-                else
-                {
-                    heightMask = 1.0;
-                }
-
-                heightMask = pow(heightMask, _BendPower);
+                float heightMask = HeightMask(positionOS);
 
                 float2 windDirection = normalize(_WindDirection.xz + float2(0.0001, 0.0001));
                 float2 worldXZ = positionWS.xz;
@@ -221,6 +227,29 @@ Shader "Custom/Stylized Terrain Grass"
                 );
 
                 return windOffset;
+            }
+
+
+            // Characters pushing through: blades lean away from the mover's path and
+            // sink toward the ground. Scaled by the height mask so roots stay planted.
+            float3 CalculateTrample(
+                float3 positionOS,
+                float3 positionWS)
+            {
+                float4 d = SampleDisplacement(positionWS.xz);
+                float press = d.r * HeightMask(positionOS);
+                float lean = press * _TrampleStrength;
+                float sink = press * _TrampleFlatten * positionOS.y;
+
+                return float3(d.b * lean, -sink, d.a * lean);
+            }
+
+
+            // Everything that moves a blade, shared by the forward and depth passes so
+            // the outline traces the blades where they are drawn.
+            float3 BladeOffset(float3 positionOS, float3 positionWS)
+            {
+                return CalculateWind(positionOS, positionWS) + CalculateTrample(positionOS, positionWS);
             }
 
 
@@ -253,7 +282,7 @@ Shader "Custom/Stylized Terrain Grass"
                 UNITY_TRANSFER_INSTANCE_ID(IN, OUT);
 
                 float3 positionWS = TransformObjectToWorld(IN.positionOS.xyz);
-                positionWS += CalculateWind(IN.positionOS.xyz, positionWS);
+                positionWS += BladeOffset(IN.positionOS.xyz, positionWS);
 
                 OUT.positionCS = TransformWorldToHClip(positionWS);
                 OUT.uv = TRANSFORM_TEX(IN.uv, _MainTex);
@@ -385,8 +414,7 @@ Shader "Custom/Stylized Terrain Grass"
                 float3 positionOS = IN.positionOS.xyz;
                 float3 positionWS = TransformObjectToWorld(positionOS);
 
-                float3 wind = CalculateWind(positionOS, positionWS);
-                positionWS += wind;
+                positionWS += BladeOffset(positionOS, positionWS);
 
                 OUT.positionWS = TransformObjectToWorld(positionOS);
 
