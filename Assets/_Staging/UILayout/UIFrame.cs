@@ -4,9 +4,11 @@ using UnityEngine;
 // A piece of HUD the player can move and scale in UI layout mode (Escape > UI). Put it on the
 // element's own RectTransform: a hotbar anchor, a resource bar, a status bar.
 //
-// The position the element has in the scene is its default; a saved layout only ever replaces
-// anchoredPosition and scale, so the anchor preset authored in the editor still decides which
-// screen edge the element sticks to when the resolution changes.
+// The default is the element's entry in the base UIPlacementSet (written by the UI workbench), or
+// where it sits in the scene when it has none. A saved player layout only ever replaces
+// anchoredPosition, scale and size, so the base's anchor point still decides which screen edge the
+// element sticks to when the resolution changes. Panel slots carry a frame too, so the workbench can
+// place them, but they aren't player-movable and never go into the player's layout.
 
 namespace CrabSystem
 {
@@ -18,6 +20,16 @@ namespace CrabSystem
         private static readonly Dictionary<string, UIFrameRecord> saved = new();
 
         public static IEnumerable<UIFrame> Frames => frames.Values;
+        public static UIPlacementSet Base { get; private set; }
+
+        // Frames that woke before the base was set take their entry now.
+        public static void SetBase(UIPlacementSet set)
+        {
+            Base = set;
+
+            foreach (var frame in frames.Values)
+                frame.ApplyBase();
+        }
 
         public static void Register(UIFrame frame)
         {
@@ -35,6 +47,7 @@ namespace CrabSystem
 
             frames[frame.Id] = frame;
 
+            if (!frame.PlayerMovable) return;
             if (saved.TryGetValue(frame.Id, out var record))
                 frame.Apply(record);
         }
@@ -58,6 +71,8 @@ namespace CrabSystem
 
             foreach (var frame in frames.Values)
             {
+                if (!frame.PlayerMovable) continue;
+
                 if (saved.TryGetValue(frame.Id, out var record)) frame.Apply(record);
                 else frame.ResetToDefault();
             }
@@ -70,12 +85,16 @@ namespace CrabSystem
             var records = new Dictionary<string, UIFrameRecord>(saved);
 
             foreach (var frame in frames.Values)
-                records[frame.Id] = frame.ToRecord();
+            {
+                if (frame.PlayerMovable) records[frame.Id] = frame.ToRecord();
+            }
 
             return new UILayoutData { frames = new List<UIFrameRecord>(records.Values) };
         }
     }
 
+    // Before UISlideIn (order 0), so the default is read while the element still sits at rest.
+    [DefaultExecutionOrder(-50)]
     [RequireComponent(typeof(RectTransform))]
     public class UIFrame : MonoBehaviour
     {
@@ -84,6 +103,9 @@ namespace CrabSystem
 
         [Tooltip("Shown on the element while the layout is being edited. Defaults to the object's name.")]
         [SerializeField] private string displayName;
+
+        [Tooltip("Off for panel slots: they are placed with the UI workbench, not by the player in layout mode.")]
+        [SerializeField] private bool playerMovable = true;
 
         [Header("What the player can change")]
         [SerializeField] private bool canScale = true;
@@ -95,6 +117,7 @@ namespace CrabSystem
 
         public string Id => frameId;
         public string DisplayName => string.IsNullOrEmpty(displayName) ? name : displayName;
+        public bool PlayerMovable => playerMovable;
         public bool CanScale => canScale;
         public bool CanResizeWidth => canResizeWidth;
         public bool CanResizeHeight => canResizeHeight;
@@ -112,6 +135,15 @@ namespace CrabSystem
         private void Awake()
         {
             Rect = (RectTransform)transform;
+            ApplyBase();
+        }
+
+        // The base entry wins over the scene: once the workbench has placed a frame, move it with the workbench.
+        public void ApplyBase()
+        {
+            var placement = UILayout.Base != null ? UILayout.Base.Find(frameId) : null;
+            if (placement != null) UIPlacements.Apply(Rect, placement);
+
             defaultPosition = Rect.anchoredPosition;
             defaultScale = Rect.localScale.x;
             defaultSize = Rect.rect.size;

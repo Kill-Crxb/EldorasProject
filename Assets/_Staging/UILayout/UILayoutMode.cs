@@ -120,7 +120,11 @@ namespace CrabSystem
 
         public void ResetAll()
         {
-            foreach (var frame in UILayout.Frames) frame.ResetToDefault();
+            foreach (var frame in UILayout.Frames)
+            {
+                if (frame.PlayerMovable) frame.ResetToDefault();
+            }
+
             foreach (var handle in handles) handle.Refresh();
 
             Select(selected);
@@ -210,6 +214,8 @@ namespace CrabSystem
 
             foreach (var frame in UILayout.Frames)
             {
+                if (!frame.PlayerMovable) continue;
+
                 var handle = Instantiate(handleTemplate, handleContainer);
                 handle.gameObject.SetActive(true);
                 handle.Bind(this, frame);
