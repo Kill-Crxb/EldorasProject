@@ -9008,7 +9008,435 @@ MonoBehaviour:
       - {fileID: 7751393831982703172}
       - {fileID: 1513177320020431320}
       - {fileID: 957664539703676721}
-      swaps: []
+      swaps:
+      - renderer: {fileID: 8950339902579614476}
+        slot: 0
+        material: {fileID: 2100000, guid: 6d85897ec9396244b949a7ec5628b960, type: 2}
+      - renderer: {fileID: 4842888871672146383}
+        slot: 0
+        material: {fileID: 2100000, guid: 6d85897ec9396244b949a7ec5628b960, type: 2}
+      - renderer: {fileID: 559823476561852084}
+        slot: 0
+        material: {fileID: 2100000, guid: 6d85897ec9396244b949a7ec5628b960, type: 2}
+      - renderer: {fileID: 1899809362358963981}
+        slot: 0
+        material: {fileID: 2100000, guid: 6d85897ec9396244b949a7ec5628b960, type: 2}
+      - renderer: {fileID: 7084187881526587610}
+        slot: 0
+        material: {fileID: 2100000, guid: 6d85897ec9396244b949a7ec5628b960, type: 2}
+      - renderer: {fileID: 2881749631016915402}
+        slot: 0
+        material: {fileID: 2100000, guid: 6d85897ec9396244b949a7ec5628b960, type: 2}
+      - renderer: {fileID: 9021878014663912767}
+        slot: 0
+        material: {fileID: 2100000, guid: 6d85897ec9396244b949a7ec5628b960, type: 2}
+      - renderer: {fileID: 4003908293571340294}
+        slot: 0
+        material: {fileID: 2100000, guid: 6d85897ec9396244b949a7ec5628b960, type: 2}
+      - renderer: {fileID: 1716872044309807952}
+        slot: 0
+        material: {fileID: 2100000, guid: 6d85897ec9396244b949a7ec5628b960, type: 2}
+      - renderer: {fileID: 386069342774425959}
+        slot: 0
+        material: {fileID: 2100000, guid: 6d85897ec9396244b949a7ec5628b960, type: 2}
+      - renderer: {fileID: 6639980852677808341}
+        slot: 0
+        material: {fileID: 2100000, guid: 6d85897ec9396244b949a7ec5628b960, type: 2}
+      - renderer: {fileID: 6894030454631265311}
+        slot: 0
+        material: {fileID: 2100000, guid: 54818c0544d36e980b33eb3fa578a655, type: 2}
+      shapes: []
+      variants: []
+      layers: []
+      tint: {r: 1, g: 1, b: 1, a: 1}
+    - optionId: battle_maiden_light
+      displayName: Battle Maiden Light (test)
+      show:
+      - {fileID: 7480416838786639882}
+      - {fileID: 3259350936904875417}
+      - {fileID: 1087268797114983476}
+      - {fileID: 8442711227893661597}
+      - {fileID: 414788207195131309}
+      - {fileID: 6324163299401835572}
+      - {fileID: 300433905216698665}
+      - {fileID: 7399953564985224305}
+      - {fileID: 4219656753897669793}
+      - {fileID: 7751393831982703172}
+      - {fileID: 1513177320020431320}
+      - {fileID: 957664539703676721}
+      swaps:
+      - renderer: {fileID: 8950339902579614476}
+        slot: 0
+        material: {fileID: 2100000, guid: 66b68798ee694f8b9e4f4de290efe9a6, type: 2}
+      - renderer: {fileID: 4842888871672146383}
+        slot: 0
+        material: {fileID: 2100000, guid: 66b68798ee694f8b9e4f4de290efe9a6, type: 2}
+      - renderer: {fileID: 559823476561852084}
+        slot: 0
+        material: {fileID: 2100000, guid: 66b68798ee694f8b9e4f4de290efe9a6, type: 2}
+      - renderer: {fileID: 1899809362358963981}
+        slot: 0
+        material: {fileID: 2100000, guid: 66b68798ee694f8b9e4f4de290efe9a6, type: 2}
+      - renderer: {fileID: 7084187881526587610}
+        slot: 0
+        material: {fileID: 2100000, guid: 66b68798ee694f8b9e4f4de290efe9a6, type: 2}
+      - renderer: {fileID: 2881749631016915402}
+        slot: 0
+        material: {fileID: 2100000, guid: 66b68798ee694f8b9e4f4de290efe9a6, type: 2}
+      - renderer: {fileID: 9021878014663912767}
+        slot: 0
+        material: {fileID: 2100000, guid: 66b68798ee694f8b9e4f4de290efe9a6, type: 2}
+      - renderer: {fileID: 4003908293571340294}
+        slot: 0
+        material: {fileID: 2100000, guid: 66b68798ee694f8b9e4f4de290efe9a6, type: 2}
+      - renderer: {fileID: 1716872044309807952}
+        slot: 0
+        material: {fileID: 2100000, guid: 66b68798ee694f8b9e4f4de290efe9a6, type: 2}
+      - renderer: {fileID: 386069342774425959}
+        slot: 0
+        material: {fileID: 2100000, guid: 66b68798ee694f8b9e4f4de290efe9a6, type: 2}
+      - renderer: {fileID: 6639980852677808341}
+        slot: 0
+        material: {fileID: 2100000, guid: 66b68798ee694f8b9e4f4de290efe9a6, type: 2}
+      - renderer: {fileID: 6894030454631265311}
+        slot: 0
+        material: {fileID: 2100000, guid: 7557d362792a4af28fea4ebfde3bf9c8, type: 2}
+      shapes: []
+      variants: []
+      layers: []
+      tint: {r: 1, g: 1, b: 1, a: 1}
+    - optionId: battle_maiden_medium
+      displayName: Battle Maiden Medium (test)
+      show:
+      - {fileID: 7480416838786639882}
+      - {fileID: 3259350936904875417}
+      - {fileID: 1087268797114983476}
+      - {fileID: 8442711227893661597}
+      - {fileID: 414788207195131309}
+      - {fileID: 6324163299401835572}
+      - {fileID: 300433905216698665}
+      - {fileID: 7399953564985224305}
+      - {fileID: 4219656753897669793}
+      - {fileID: 7751393831982703172}
+      - {fileID: 1513177320020431320}
+      - {fileID: 957664539703676721}
+      swaps:
+      - renderer: {fileID: 8950339902579614476}
+        slot: 0
+        material: {fileID: 2100000, guid: 531b2f02a35e424cae100b6c17c40713, type: 2}
+      - renderer: {fileID: 4842888871672146383}
+        slot: 0
+        material: {fileID: 2100000, guid: 531b2f02a35e424cae100b6c17c40713, type: 2}
+      - renderer: {fileID: 559823476561852084}
+        slot: 0
+        material: {fileID: 2100000, guid: 531b2f02a35e424cae100b6c17c40713, type: 2}
+      - renderer: {fileID: 1899809362358963981}
+        slot: 0
+        material: {fileID: 2100000, guid: 531b2f02a35e424cae100b6c17c40713, type: 2}
+      - renderer: {fileID: 7084187881526587610}
+        slot: 0
+        material: {fileID: 2100000, guid: 531b2f02a35e424cae100b6c17c40713, type: 2}
+      - renderer: {fileID: 2881749631016915402}
+        slot: 0
+        material: {fileID: 2100000, guid: 531b2f02a35e424cae100b6c17c40713, type: 2}
+      - renderer: {fileID: 9021878014663912767}
+        slot: 0
+        material: {fileID: 2100000, guid: 531b2f02a35e424cae100b6c17c40713, type: 2}
+      - renderer: {fileID: 4003908293571340294}
+        slot: 0
+        material: {fileID: 2100000, guid: 531b2f02a35e424cae100b6c17c40713, type: 2}
+      - renderer: {fileID: 1716872044309807952}
+        slot: 0
+        material: {fileID: 2100000, guid: 531b2f02a35e424cae100b6c17c40713, type: 2}
+      - renderer: {fileID: 386069342774425959}
+        slot: 0
+        material: {fileID: 2100000, guid: 531b2f02a35e424cae100b6c17c40713, type: 2}
+      - renderer: {fileID: 6639980852677808341}
+        slot: 0
+        material: {fileID: 2100000, guid: 531b2f02a35e424cae100b6c17c40713, type: 2}
+      - renderer: {fileID: 6894030454631265311}
+        slot: 0
+        material: {fileID: 2100000, guid: b35ccfe6ddc142099815b0174af120ff, type: 2}
+      shapes: []
+      variants: []
+      layers: []
+      tint: {r: 1, g: 1, b: 1, a: 1}
+    - optionId: battle_maiden_heavy
+      displayName: Battle Maiden Heavy (test)
+      show:
+      - {fileID: 7480416838786639882}
+      - {fileID: 3259350936904875417}
+      - {fileID: 1087268797114983476}
+      - {fileID: 8442711227893661597}
+      - {fileID: 414788207195131309}
+      - {fileID: 6324163299401835572}
+      - {fileID: 300433905216698665}
+      - {fileID: 7399953564985224305}
+      - {fileID: 4219656753897669793}
+      - {fileID: 7751393831982703172}
+      - {fileID: 1513177320020431320}
+      - {fileID: 957664539703676721}
+      swaps:
+      - renderer: {fileID: 8950339902579614476}
+        slot: 0
+        material: {fileID: 2100000, guid: 31fb0ac14e4a4562832ec7a050863b63, type: 2}
+      - renderer: {fileID: 4842888871672146383}
+        slot: 0
+        material: {fileID: 2100000, guid: 31fb0ac14e4a4562832ec7a050863b63, type: 2}
+      - renderer: {fileID: 559823476561852084}
+        slot: 0
+        material: {fileID: 2100000, guid: 31fb0ac14e4a4562832ec7a050863b63, type: 2}
+      - renderer: {fileID: 1899809362358963981}
+        slot: 0
+        material: {fileID: 2100000, guid: 31fb0ac14e4a4562832ec7a050863b63, type: 2}
+      - renderer: {fileID: 7084187881526587610}
+        slot: 0
+        material: {fileID: 2100000, guid: 31fb0ac14e4a4562832ec7a050863b63, type: 2}
+      - renderer: {fileID: 2881749631016915402}
+        slot: 0
+        material: {fileID: 2100000, guid: 31fb0ac14e4a4562832ec7a050863b63, type: 2}
+      - renderer: {fileID: 9021878014663912767}
+        slot: 0
+        material: {fileID: 2100000, guid: 31fb0ac14e4a4562832ec7a050863b63, type: 2}
+      - renderer: {fileID: 4003908293571340294}
+        slot: 0
+        material: {fileID: 2100000, guid: 31fb0ac14e4a4562832ec7a050863b63, type: 2}
+      - renderer: {fileID: 1716872044309807952}
+        slot: 0
+        material: {fileID: 2100000, guid: 31fb0ac14e4a4562832ec7a050863b63, type: 2}
+      - renderer: {fileID: 386069342774425959}
+        slot: 0
+        material: {fileID: 2100000, guid: 31fb0ac14e4a4562832ec7a050863b63, type: 2}
+      - renderer: {fileID: 6639980852677808341}
+        slot: 0
+        material: {fileID: 2100000, guid: 31fb0ac14e4a4562832ec7a050863b63, type: 2}
+      - renderer: {fileID: 6894030454631265311}
+        slot: 0
+        material: {fileID: 2100000, guid: 4eddeff28c60491b81663ee7771a1329, type: 2}
+      shapes: []
+      variants: []
+      layers: []
+      tint: {r: 1, g: 1, b: 1, a: 1}
+    - optionId: battle_maiden_heavy_div5
+      displayName: Battle Maiden Heavy Div5 (test)
+      show:
+      - {fileID: 7480416838786639882}
+      - {fileID: 3259350936904875417}
+      - {fileID: 1087268797114983476}
+      - {fileID: 8442711227893661597}
+      - {fileID: 414788207195131309}
+      - {fileID: 6324163299401835572}
+      - {fileID: 300433905216698665}
+      - {fileID: 7399953564985224305}
+      - {fileID: 4219656753897669793}
+      - {fileID: 7751393831982703172}
+      - {fileID: 1513177320020431320}
+      - {fileID: 957664539703676721}
+      swaps:
+      - renderer: {fileID: 8950339902579614476}
+        slot: 0
+        material: {fileID: 2100000, guid: e1114b8f269a4e16b29b327f3f7a24a9, type: 2}
+      - renderer: {fileID: 4842888871672146383}
+        slot: 0
+        material: {fileID: 2100000, guid: e1114b8f269a4e16b29b327f3f7a24a9, type: 2}
+      - renderer: {fileID: 559823476561852084}
+        slot: 0
+        material: {fileID: 2100000, guid: e1114b8f269a4e16b29b327f3f7a24a9, type: 2}
+      - renderer: {fileID: 1899809362358963981}
+        slot: 0
+        material: {fileID: 2100000, guid: e1114b8f269a4e16b29b327f3f7a24a9, type: 2}
+      - renderer: {fileID: 7084187881526587610}
+        slot: 0
+        material: {fileID: 2100000, guid: e1114b8f269a4e16b29b327f3f7a24a9, type: 2}
+      - renderer: {fileID: 2881749631016915402}
+        slot: 0
+        material: {fileID: 2100000, guid: e1114b8f269a4e16b29b327f3f7a24a9, type: 2}
+      - renderer: {fileID: 9021878014663912767}
+        slot: 0
+        material: {fileID: 2100000, guid: e1114b8f269a4e16b29b327f3f7a24a9, type: 2}
+      - renderer: {fileID: 4003908293571340294}
+        slot: 0
+        material: {fileID: 2100000, guid: e1114b8f269a4e16b29b327f3f7a24a9, type: 2}
+      - renderer: {fileID: 1716872044309807952}
+        slot: 0
+        material: {fileID: 2100000, guid: e1114b8f269a4e16b29b327f3f7a24a9, type: 2}
+      - renderer: {fileID: 386069342774425959}
+        slot: 0
+        material: {fileID: 2100000, guid: e1114b8f269a4e16b29b327f3f7a24a9, type: 2}
+      - renderer: {fileID: 6639980852677808341}
+        slot: 0
+        material: {fileID: 2100000, guid: e1114b8f269a4e16b29b327f3f7a24a9, type: 2}
+      - renderer: {fileID: 6894030454631265311}
+        slot: 0
+        material: {fileID: 2100000, guid: 046e701c4bbc49cbb8de5cb3959f6bc0, type: 2}
+      shapes: []
+      variants: []
+      layers: []
+      tint: {r: 1, g: 1, b: 1, a: 1}
+    - optionId: battle_maiden_ac_only
+      displayName: Battle Maiden AC Only (test)
+      show:
+      - {fileID: 7480416838786639882}
+      - {fileID: 3259350936904875417}
+      - {fileID: 1087268797114983476}
+      - {fileID: 8442711227893661597}
+      - {fileID: 414788207195131309}
+      - {fileID: 6324163299401835572}
+      - {fileID: 300433905216698665}
+      - {fileID: 7399953564985224305}
+      - {fileID: 4219656753897669793}
+      - {fileID: 7751393831982703172}
+      - {fileID: 1513177320020431320}
+      - {fileID: 957664539703676721}
+      swaps:
+      - renderer: {fileID: 8950339902579614476}
+        slot: 0
+        material: {fileID: 2100000, guid: 61c544a058d8417899e04477346cbbc0, type: 2}
+      - renderer: {fileID: 4842888871672146383}
+        slot: 0
+        material: {fileID: 2100000, guid: 61c544a058d8417899e04477346cbbc0, type: 2}
+      - renderer: {fileID: 559823476561852084}
+        slot: 0
+        material: {fileID: 2100000, guid: 61c544a058d8417899e04477346cbbc0, type: 2}
+      - renderer: {fileID: 1899809362358963981}
+        slot: 0
+        material: {fileID: 2100000, guid: 61c544a058d8417899e04477346cbbc0, type: 2}
+      - renderer: {fileID: 7084187881526587610}
+        slot: 0
+        material: {fileID: 2100000, guid: 61c544a058d8417899e04477346cbbc0, type: 2}
+      - renderer: {fileID: 2881749631016915402}
+        slot: 0
+        material: {fileID: 2100000, guid: 61c544a058d8417899e04477346cbbc0, type: 2}
+      - renderer: {fileID: 9021878014663912767}
+        slot: 0
+        material: {fileID: 2100000, guid: 61c544a058d8417899e04477346cbbc0, type: 2}
+      - renderer: {fileID: 4003908293571340294}
+        slot: 0
+        material: {fileID: 2100000, guid: 61c544a058d8417899e04477346cbbc0, type: 2}
+      - renderer: {fileID: 1716872044309807952}
+        slot: 0
+        material: {fileID: 2100000, guid: 61c544a058d8417899e04477346cbbc0, type: 2}
+      - renderer: {fileID: 386069342774425959}
+        slot: 0
+        material: {fileID: 2100000, guid: 61c544a058d8417899e04477346cbbc0, type: 2}
+      - renderer: {fileID: 6639980852677808341}
+        slot: 0
+        material: {fileID: 2100000, guid: 61c544a058d8417899e04477346cbbc0, type: 2}
+      - renderer: {fileID: 6894030454631265311}
+        slot: 0
+        material: {fileID: 2100000, guid: bb35b98f43a040988f9818d2cb526e5a, type: 2}
+      shapes: []
+      variants: []
+      layers: []
+      tint: {r: 1, g: 1, b: 1, a: 1}
+    - optionId: battle_maiden_glance_only
+      displayName: Battle Maiden Glance Only (test)
+      show:
+      - {fileID: 7480416838786639882}
+      - {fileID: 3259350936904875417}
+      - {fileID: 1087268797114983476}
+      - {fileID: 8442711227893661597}
+      - {fileID: 414788207195131309}
+      - {fileID: 6324163299401835572}
+      - {fileID: 300433905216698665}
+      - {fileID: 7399953564985224305}
+      - {fileID: 4219656753897669793}
+      - {fileID: 7751393831982703172}
+      - {fileID: 1513177320020431320}
+      - {fileID: 957664539703676721}
+      swaps:
+      - renderer: {fileID: 8950339902579614476}
+        slot: 0
+        material: {fileID: 2100000, guid: e7aaee7587c74968b7455f1f48233fe4, type: 2}
+      - renderer: {fileID: 4842888871672146383}
+        slot: 0
+        material: {fileID: 2100000, guid: e7aaee7587c74968b7455f1f48233fe4, type: 2}
+      - renderer: {fileID: 559823476561852084}
+        slot: 0
+        material: {fileID: 2100000, guid: e7aaee7587c74968b7455f1f48233fe4, type: 2}
+      - renderer: {fileID: 1899809362358963981}
+        slot: 0
+        material: {fileID: 2100000, guid: e7aaee7587c74968b7455f1f48233fe4, type: 2}
+      - renderer: {fileID: 7084187881526587610}
+        slot: 0
+        material: {fileID: 2100000, guid: e7aaee7587c74968b7455f1f48233fe4, type: 2}
+      - renderer: {fileID: 2881749631016915402}
+        slot: 0
+        material: {fileID: 2100000, guid: e7aaee7587c74968b7455f1f48233fe4, type: 2}
+      - renderer: {fileID: 9021878014663912767}
+        slot: 0
+        material: {fileID: 2100000, guid: e7aaee7587c74968b7455f1f48233fe4, type: 2}
+      - renderer: {fileID: 4003908293571340294}
+        slot: 0
+        material: {fileID: 2100000, guid: e7aaee7587c74968b7455f1f48233fe4, type: 2}
+      - renderer: {fileID: 1716872044309807952}
+        slot: 0
+        material: {fileID: 2100000, guid: e7aaee7587c74968b7455f1f48233fe4, type: 2}
+      - renderer: {fileID: 386069342774425959}
+        slot: 0
+        material: {fileID: 2100000, guid: e7aaee7587c74968b7455f1f48233fe4, type: 2}
+      - renderer: {fileID: 6639980852677808341}
+        slot: 0
+        material: {fileID: 2100000, guid: e7aaee7587c74968b7455f1f48233fe4, type: 2}
+      - renderer: {fileID: 6894030454631265311}
+        slot: 0
+        material: {fileID: 2100000, guid: 2b0f03dc540e4301b931b480754fc666, type: 2}
+      shapes: []
+      variants: []
+      layers: []
+      tint: {r: 1, g: 1, b: 1, a: 1}
+    - optionId: battle_maiden_load_only
+      displayName: Battle Maiden Load Only (test)
+      show:
+      - {fileID: 7480416838786639882}
+      - {fileID: 3259350936904875417}
+      - {fileID: 1087268797114983476}
+      - {fileID: 8442711227893661597}
+      - {fileID: 414788207195131309}
+      - {fileID: 6324163299401835572}
+      - {fileID: 300433905216698665}
+      - {fileID: 7399953564985224305}
+      - {fileID: 4219656753897669793}
+      - {fileID: 7751393831982703172}
+      - {fileID: 1513177320020431320}
+      - {fileID: 957664539703676721}
+      swaps:
+      - renderer: {fileID: 8950339902579614476}
+        slot: 0
+        material: {fileID: 2100000, guid: 11964cd260e647c288bdb2a45d1b0fed, type: 2}
+      - renderer: {fileID: 4842888871672146383}
+        slot: 0
+        material: {fileID: 2100000, guid: 11964cd260e647c288bdb2a45d1b0fed, type: 2}
+      - renderer: {fileID: 559823476561852084}
+        slot: 0
+        material: {fileID: 2100000, guid: 11964cd260e647c288bdb2a45d1b0fed, type: 2}
+      - renderer: {fileID: 1899809362358963981}
+        slot: 0
+        material: {fileID: 2100000, guid: 11964cd260e647c288bdb2a45d1b0fed, type: 2}
+      - renderer: {fileID: 7084187881526587610}
+        slot: 0
+        material: {fileID: 2100000, guid: 11964cd260e647c288bdb2a45d1b0fed, type: 2}
+      - renderer: {fileID: 2881749631016915402}
+        slot: 0
+        material: {fileID: 2100000, guid: 11964cd260e647c288bdb2a45d1b0fed, type: 2}
+      - renderer: {fileID: 9021878014663912767}
+        slot: 0
+        material: {fileID: 2100000, guid: 11964cd260e647c288bdb2a45d1b0fed, type: 2}
+      - renderer: {fileID: 4003908293571340294}
+        slot: 0
+        material: {fileID: 2100000, guid: 11964cd260e647c288bdb2a45d1b0fed, type: 2}
+      - renderer: {fileID: 1716872044309807952}
+        slot: 0
+        material: {fileID: 2100000, guid: 11964cd260e647c288bdb2a45d1b0fed, type: 2}
+      - renderer: {fileID: 386069342774425959}
+        slot: 0
+        material: {fileID: 2100000, guid: 11964cd260e647c288bdb2a45d1b0fed, type: 2}
+      - renderer: {fileID: 6639980852677808341}
+        slot: 0
+        material: {fileID: 2100000, guid: 11964cd260e647c288bdb2a45d1b0fed, type: 2}
+      - renderer: {fileID: 6894030454631265311}
+        slot: 0
+        material: {fileID: 2100000, guid: 3289506d842247bf929927bbe2db2fee, type: 2}
       shapes: []
       variants: []
       layers: []

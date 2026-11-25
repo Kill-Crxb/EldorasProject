@@ -57,7 +57,7 @@ MonoBehaviour:
   visionAngle: 90
   requireLineOfSight: 1
   modelPool:
-  - highelf_base
+  - porphi-elf
   randomizeModel: 0
   looks: []
   useGenericName: 1
