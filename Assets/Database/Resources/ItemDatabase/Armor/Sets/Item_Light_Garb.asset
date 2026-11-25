@@ -27,14 +27,10 @@ MonoBehaviour:
   weaponData: {fileID: 0}
   moveset: {fileID: 0}
   stats:
-  - statId: atr.arm_dice
-    amount: 1
-  - statId: atr.arm
-    amount: 1
   - statId: atr.arm_def
     amount: 1
   - statId: equip.load
-    amount: 2
+    amount: 1
   rarity: 0
   maxStackSize: 1
   tags:

@@ -13,7 +13,8 @@ using UnityEngine.UIElements;
 // on the character stage above its own inspector, and an edit redraws both the stage and the card.
 //   NPCs:  every NPCArchetype, in the model, looks and gear it rolls. A generic shows one spawn; Reroll draws again.
 //   Items: every ItemDefinition, by equipment slot. The card is its icon. The stage shows its look on the first model
-//          that has that look's group, or else its equipped prefab.
+//          that has that look's group, or else its equipped prefab. Under the inspector, Pieces edits how that look's
+//          meshes follow the creation sliders (PieceShapes), and its preview steps pose the stage.
 // Cards render one per tick and are kept until Refresh. Unlike the standard layout, the entry stays beside the cards at
 // any window width and shares the room with them equally past a slim category rail.
 
@@ -55,6 +56,7 @@ public class DatabaseTab : IDashboardTab, IDisposable
 
     private CharacterStage stage;
     private CharacterStage snapper;
+    private PieceShapes pieces;
     private Button reroll;
     private VisualElement grid;
     private VisualElement entry;
@@ -64,6 +66,7 @@ public class DatabaseTab : IDashboardTab, IDisposable
         Load();
         stage = new CharacterStage(StageHeight);
         snapper = new CharacterStage(ThumbnailSize);
+        pieces = new PieceShapes(ShowSelected);
         reroll = new Button(ShowSelected) { text = "Reroll" };
         stage.Toolbar.Add(reroll);
 
@@ -230,11 +233,13 @@ public class DatabaseTab : IDashboardTab, IDisposable
             return model != null;
         }
 
+        // The open entry shows on the model and steps Pieces picked; thumbnails keep the first wearer at rest.
         var item = asset as ItemDefinition;
-        var wearer = item != null ? ModelWithLook(item.appearanceGroup) : null;
+        bool editing = target == stage && item != null && item == pieces.Item;
+        var wearer = editing ? pieces.Model : ModelsWithLook(item).FirstOrDefault();
         if (wearer != null)
         {
-            target.Show(wearer, none, new List<ItemDefinition> { item });
+            target.Show(wearer, editing ? pieces.Looks : none, new List<ItemDefinition> { item });
             return true;
         }
 
@@ -243,17 +248,18 @@ public class DatabaseTab : IDashboardTab, IDisposable
         return prop != null;
     }
 
-    private GameObject ModelWithLook(string groupId)
+    private List<GameObject> ModelsWithLook(ItemDefinition item)
     {
-        if (string.IsNullOrEmpty(groupId) || database == null) return null;
+        var wearers = new List<GameObject>();
+        if (item == null || string.IsNullOrEmpty(item.appearanceGroup) || database == null) return wearers;
 
         foreach (var model in database.AllModels)
         {
             var appearance = model.prefab != null ? model.prefab.GetComponent<ModelAppearance>() : null;
-            if (appearance != null && appearance.Groups.Any(g => g.groupId == groupId)) return model.prefab;
+            if (appearance != null && appearance.Groups.Any(g => g.groupId == item.appearanceGroup)) wearers.Add(model.prefab);
         }
 
-        return null;
+        return wearers;
     }
 
     private void Select(UnityEngine.Object asset)
@@ -267,6 +273,10 @@ public class DatabaseTab : IDashboardTab, IDisposable
         var inspector = new InspectorElement(asset);
         inspector.TrackSerializedObjectValue(new SerializedObject(asset), _ => Edited(asset));
         entry.Add(inspector);
+
+        var item = asset as ItemDefinition;
+        pieces.Show(item, ModelsWithLook(item));
+        entry.Add(pieces.Element);
         ShowSelected();
     }
 
@@ -295,8 +305,14 @@ public class DatabaseTab : IDashboardTab, IDisposable
     {
         Load();
         ClearThumbnails();
-        if (selected == null) entry.Clear();
         FillGrid();
+        if (selected != null)
+        {
+            Select(selected);
+            return;
+        }
+
+        entry.Clear();
         ShowSelected();
     }
 

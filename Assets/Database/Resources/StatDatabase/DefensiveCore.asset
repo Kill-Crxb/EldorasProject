@@ -17,14 +17,14 @@ MonoBehaviour:
   - id: atr.arm
     displayName: Armor
     shortName: arm
-    description: Flat armour shield capacity, under the dice. Armour pieces and talents add it.
+    description: Flat shield capacity, under the dice. Unused since armour became AC + glance (23 Nov); kept for the Ward.
     defaultValue: 0
     minValue: -20
     maxValue: 20
   - id: atr.arm_dice
     displayName: Armor Dice
     shortName: armd
-    description: Armour shield segments, one d4 each, rolled when they refill. Armour pieces and Stoneskin add them.
+    description: Shield segments, one d4 each, rolled when they refill. Unused since armour became AC + glance (23 Nov); kept for the Ward.
     defaultValue: 0
     minValue: 0
     maxValue: 10
@@ -35,6 +35,13 @@ MonoBehaviour:
     defaultValue: 0
     minValue: 0
     maxValue: 10
+  - id: atr.arm_glance
+    displayName: Armor Glance
+    shortName: glance
+    description: How much worn armour turns a glancing physical hit. A glancing hit is divided by 2 + glance (light 0, medium 1, heavy 2), and a turned hit causes no hit state.
+    defaultValue: 0
+    minValue: 0
+    maxValue: 4
   - id: equip.load
     displayName: Equip Load
     shortName: load

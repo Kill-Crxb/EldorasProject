@@ -29,13 +29,11 @@ MonoBehaviour:
   reach: 1.5
   stats:
   - statId: atr.arm_def
-    amount: 3
-  - statId: equip.load
-    amount: 6
-  - statId: atr.arm_dice
-    amount: 3
-  - statId: atr.arm
+    amount: 1
+  - statId: atr.arm_glance
     amount: 2
+  - statId: equip.load
+    amount: 4
   facts:
   - WearingArmour
   - ArmourHeavy

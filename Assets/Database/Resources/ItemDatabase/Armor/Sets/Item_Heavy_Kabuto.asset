@@ -28,10 +28,10 @@ MonoBehaviour:
   moveset: {fileID: 0}
   reach: 1.5
   stats:
+  - statId: atr.arm_def
+    amount: 1
   - statId: equip.load
-    amount: 1
-  - statId: atr.arm_dice
-    amount: 1
+    amount: 2
   facts: []
   rewards: []
   rarity: 0

@@ -30,12 +30,10 @@ MonoBehaviour:
     baseValue: 10
   - statId: core.insight
     baseValue: 10
-  - statId: atr.arm
-    baseValue: 4
-  - statId: atr.arm_dice
+  - statId: atr.arm_glance
     baseValue: 2
   - statId: atr.arm_def
-    baseValue: 3
+    baseValue: 6
   - statId: character.max_health
     baseValue: 100
   baseLevel: 30

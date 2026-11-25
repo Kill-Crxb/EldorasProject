@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CrabSystem.FeatDefinition
   featId: heavy_armor_master_body
   displayName: Heavy Armor Master (Body)
-  description: 'Deflection +1. In heavy body armour: +3 armour.'
+  description: 'Deflection +1. In heavy body armour: +1 glance (glancing physical hits divided by 5).'
   icon: {fileID: 0}
   category: 1
   repeatable: 0

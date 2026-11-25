@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CrabSystem.FeatDefinition
   featId: heavy_armor_master_endurance
   displayName: Heavy Armor Master (Endurance)
-  description: 'Toughness +1. In heavy body armour: +3 armour.'
+  description: 'Toughness +1. In heavy body armour: +1 glance (glancing physical hits divided by 5).'
   icon: {fileID: 0}
   category: 1
   repeatable: 0

@@ -16,7 +16,8 @@ MonoBehaviour:
   displayName: 'Physical'
   description: 'Physical force. Scales on Might, mitigated by Deflection.'
   color: {r: 0.85, g: 0.85, b: 0.85, a: 1}
-  absorbedByShield: 1
+  absorbedByShield: 0
+  glancedByArmour: 1
   attackerStatIds:
   - cmb.might
   attackerStatMultipliers:

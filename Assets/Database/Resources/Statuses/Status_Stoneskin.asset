@@ -15,7 +15,7 @@ MonoBehaviour:
   id: stoneskin
   displayName: Stoneskin
   icon: {fileID: 0}
-  description: An extra armour shield die.
+  description: +1 AC (armour defense).
   beneficial: 1
   tags: []
   control: 0
@@ -27,7 +27,7 @@ MonoBehaviour:
   stacking: 1
   maxStacks: 3
   contributions:
-  - statId: atr.arm_dice
+  - statId: atr.arm_def
     amountPerStack: 1
   blackboardFlags: []
   auraVfx: {fileID: 419411002348774512, guid: af7a85a0794c88b40bd4e29609de3561, type: 3}

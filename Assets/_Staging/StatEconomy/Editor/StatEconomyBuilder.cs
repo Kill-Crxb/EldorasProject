@@ -10,14 +10,13 @@ using UnityEngine;
 // Crxb 13 Nov night from the 11 Nov proposal). Re-running rewrites the same assets.
 //   Pool packages: each core pays its pool at 5 / 10 / 15 / 20 (CoreDerivation). Health is Endurance's now, and
 //                  Regeneration is Body's. Sizes from the proposal §6; Health +15 / +15 / +10 / +10 (Level_Stat_Plan, 23 Nov).
-//   Heavy armour:  the heavy set pieces shrink from 6d4 + 6 to 4d4 + 2 (about +6 net MP, from +14).
+//   Heavy armour:  retired 23 Nov — armour is AC + glance now (Armour_AC_Design); the shield dice it shrank are gone.
 //   Keen Eye:      a common trait gives a secondary, not a core: Insight +1 becomes Cunning +1.
 
 public static class StatEconomyBuilder
 {
     private const string DerivationPath = "Assets/Database/Resources/StatDatabase/CoreDerivation.asset";
     private const string PackageFolder = "Assets/Database/Resources/StatDatabase/Rewards/Packages";
-    private const string ArmourFolder = "Assets/Database/Resources/ItemDatabase/Armor/Sets";
     private const string KeenEyePath = "Assets/Database/Traits/Rewards/Reward_Trait_KeenEye.asset";
 
     private class Package
@@ -39,14 +38,6 @@ public static class StatEconomyBuilder
         new Package { core = StatIds.Insight, pool = "character.max_recollection", amounts = new float[] { 5, 5, 5, 5 } },
     };
 
-    // Heavy set: (item, arm_dice, atr.arm). The other stats on each piece are left alone.
-    private static readonly (string file, float dice, float arm)[] HeavySet =
-    {
-        ("Item_Heavy_Cuirass", 3, 2),
-        ("Item_Heavy_Kabuto", 1, 0),
-        ("Item_Heavy_Greaves", 0, 0),
-    };
-
     [MenuItem("Tools/Crab/Stats/Apply Stat Economy")]
     public static void Apply()
     {
@@ -59,11 +50,10 @@ public static class StatEconomyBuilder
 
         EnsureFolder(PackageFolder);
         int packages = WritePackages(table);
-        int armour = WriteHeavyArmour();
         bool keenEye = WriteKeenEye();
 
         AssetDatabase.SaveAssets();
-        Debug.Log($"[StatEconomyBuilder] {packages} pool packages, {armour} heavy pieces, Keen Eye {(keenEye ? "→ Cunning" : "missing")}.");
+        Debug.Log($"[StatEconomyBuilder] {packages} pool packages, Keen Eye {(keenEye ? "→ Cunning" : "missing")}.");
     }
 
     // ---- Pool packages ----
@@ -120,31 +110,6 @@ public static class StatEconomyBuilder
     private static void AddOnce(StatBreakpoint breakpoint, Reward reward)
     {
         if (!breakpoint.rewards.Contains(reward)) breakpoint.rewards.Add(reward);
-    }
-
-    // ---- Armour ----
-
-    private static int WriteHeavyArmour()
-    {
-        int written = 0;
-        foreach ((string file, float dice, float arm) in HeavySet)
-        {
-            ItemDefinition item = AssetDatabase.LoadAssetAtPath<ItemDefinition>($"{ArmourFolder}/{file}.asset");
-            if (item == null) continue;
-
-            SetStat(item, StatIds.ArmourDice, dice);
-            SetStat(item, StatIds.Armour, arm);
-            EditorUtility.SetDirty(item);
-            written++;
-        }
-        return written;
-    }
-
-    // Zero removes the line, so a piece never carries a "+0".
-    private static void SetStat(ItemDefinition item, string statId, float amount)
-    {
-        item.stats.RemoveAll(s => s.statId == statId);
-        if (amount != 0f) item.stats.Add(new ItemStatBonus { statId = statId, amount = amount });
     }
 
     // ---- Traits ----

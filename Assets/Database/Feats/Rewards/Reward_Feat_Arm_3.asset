@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: CrabSystem::CrabSystem.Progression.StatBonusReward
   displayName: 
   targetStatIds:
-  - atr.arm
-  amount: 3
+  - atr.arm_glance
+  amount: 1

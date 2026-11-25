@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CrabSystem.TraitDefinition
   traitId: thick_skinned
   displayName: Thick-Skinned
-  description: Armour +2.
+  description: +1 AC.
   icon: {fileID: 0}
   border: {fileID: 0}
   borderTint: {r: 1, g: 1, b: 1, a: 1}

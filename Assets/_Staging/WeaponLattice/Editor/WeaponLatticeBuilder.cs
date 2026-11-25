@@ -27,6 +27,7 @@ public static class WeaponLatticeBuilder
     private const string TraitFolder = WeaponsRoot + "/Traits";
     private const string StatusFolder = "Assets/Database/Resources/Statuses/Weapon";
     private const string PronePath = "Assets/Database/Resources/Statuses/HitStates/Status_Prone.asset";
+    private const string SunderedPath = "Assets/Database/Resources/Statuses/Status_Sundered.asset";
     private const string GuardBrokenPath = "Assets/Database/Resources/Statuses/HitStates/Status_GuardBroken.asset";
     private const string KatanaPath = WeaponsRoot + "/Bladed/Item_SteelKatana.asset";
     private const string AxePath = WeaponsRoot + "/ShieldGirl/Item_Weapon_SS_Axe.asset";
@@ -184,10 +185,11 @@ public static class WeaponLatticeBuilder
         graze.gate = HitTraitGate.GlancingHit;
         graze.extraFlat = 1f;
 
-        HitTrait adamantine = Trait(traits, "Adamantine", "Adamantine: shields you hit refill worse");
+        // Re-expressed 23 Nov for AC + glance: armour that turns the hit is dented (Sundered, −1 AC a stack).
+        HitTrait adamantine = Trait(traits, "Adamantine", "Adamantine: hits armour turns Sunder it");
         adamantine.gate = HitTraitGate.AnyHit;
-        adamantine.onShield = true;
-        adamantine.impairShield = true;
+        adamantine.onDeflected = true;
+        adamantine.applyStatus = AssetDatabase.LoadAssetAtPath<StatusDefinition>(SunderedPath);
 
         // Named-item lines (§4).
         HitTrait rime = Trait(traits, "Rime", "Rime: full hits, 15+: +1d6 ice and Slow");

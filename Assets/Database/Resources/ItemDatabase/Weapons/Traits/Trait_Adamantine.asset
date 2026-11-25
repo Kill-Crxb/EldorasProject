@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f2852ee15609fe0e5b89effd7cf579da, type: 3}
   m_Name: Trait_Adamantine
   m_EditorClassIdentifier: CrabSystem::CrabSystem.Progression.HitTraitReward
-  displayName: 'Adamantine: shields you hit refill worse'
+  displayName: 'Adamantine: hits armour turns Sunder it'
   trait:
     meleeOnly: 1
     selfStatus: {fileID: 0}
@@ -26,7 +26,8 @@ MonoBehaviour:
     gate: 0
     dc: 1
     naturalTwenty: 0
-    onShield: 1
+    onShield: 0
+    onDeflected: 1
     internalCooldown: 0
     extraDice: 0
     extraDieFaces: 6
@@ -34,8 +35,8 @@ MonoBehaviour:
     extraDamageType: physical
     healDice: 0
     healDieFaces: 6
-    applyStatus: {fileID: 0}
+    applyStatus: {fileID: 11400000, guid: 8985a12537ed4283af1c7e5b5baab014, type: 2}
     statusSeconds: 0
     knockback: 0
-    impairShield: 1
+    impairShield: 0
     vexSeconds: 0

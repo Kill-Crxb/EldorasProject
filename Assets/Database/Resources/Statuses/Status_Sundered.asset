@@ -15,7 +15,7 @@ MonoBehaviour:
   id: sundered
   displayName: Sundered
   icon: {fileID: 0}
-  description: Armour shield reduced, more per stack.
+  description: -1 AC per stack.
   beneficial: 0
   tags: []
   control: 0
@@ -27,7 +27,7 @@ MonoBehaviour:
   stacking: 1
   maxStacks: 5
   contributions:
-  - statId: atr.arm
+  - statId: atr.arm_def
     amountPerStack: -1
   blackboardFlags: []
   auraVfx: {fileID: 0}

@@ -28,6 +28,8 @@ MonoBehaviour:
   moveset: {fileID: 0}
   reach: 1.5
   stats:
+  - statId: atr.arm_def
+    amount: 2
   - statId: equip.load
     amount: 2
   facts: []
