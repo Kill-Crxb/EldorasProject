@@ -1,16 +1,21 @@
+using System;
 using UnityEngine;
 using UnityEngine.UI;
 
 // The hexagon core chart (Bleach battle-data style, Crxb 23 Nov): a web of rings and spokes, a pending shape for
 // points about to be spent, and the filled shape pointing toward each core as it grows. Axis 0 is at the top and the
-// rest go clockwise. Drawing only — CoreChartView feeds it values.
+// rest go clockwise. Drawing only — CoreChartView feeds it values. Graphic doesn't require a CanvasRenderer itself, so
+// the builder saved the Chart without one (same fix as PixGrid).
 
+[RequireComponent(typeof(CanvasRenderer))]
 public class CoreRadarGraphic : MaskableGraphic
 {
     [Header("Web")]
     [SerializeField] private int rings = 4;
     [SerializeField] private float lineWidth = 2f;
     [SerializeField] private Color webColor = new Color(1f, 1f, 1f, 0.35f);
+    [Tooltip("Fill inside the outer ring, behind everything else.")]
+    [SerializeField] private Color backgroundColor = new Color(0.05f, 0.06f, 0.09f, 0.75f);
 
     [Header("Shape")]
     [SerializeField] private Color fillColor = new Color(0.35f, 0.75f, 1f, 0.8f);
@@ -47,8 +52,9 @@ public class CoreRadarGraphic : MaskableGraphic
         vh.Clear();
         if (values == null || values.Length < 3) return;
 
-        AddShape(vh, true, pendingColor);
-        AddShape(vh, false, fillColor);
+        AddFan(vh, backgroundColor, axis => 1f);
+        AddFan(vh, pendingColor, axis => Share(axis, true));
+        AddFan(vh, fillColor, axis => Share(axis, false));
 
         for (int ring = 1; ring <= rings; ring++)
             AddRing(vh, (float)ring / rings);
@@ -57,13 +63,14 @@ public class CoreRadarGraphic : MaskableGraphic
             AddLine(vh, rectTransform.rect.center, AxisPoint(axis, 1f));
     }
 
-    private void AddShape(VertexHelper vh, bool withPending, Color shapeColor)
+    // A filled hexagon from the centre out to each axis's share of the radius: the background, pending and fill shapes.
+    private void AddFan(VertexHelper vh, Color shapeColor, Func<int, float> shareOf)
     {
         int centre = vh.currentVertCount;
         vh.AddVert(rectTransform.rect.center, shapeColor, Vector2.zero);
 
         for (int axis = 0; axis < AxisCount; axis++)
-            vh.AddVert(AxisPoint(axis, Share(axis, withPending)), shapeColor, Vector2.zero);
+            vh.AddVert(AxisPoint(axis, shareOf(axis)), shapeColor, Vector2.zero);
 
         for (int axis = 0; axis < AxisCount; axis++)
             vh.AddTriangle(centre, centre + 1 + axis, centre + 1 + (axis + 1) % AxisCount);

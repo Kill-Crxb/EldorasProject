@@ -5,8 +5,9 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // Tools > Crab > Stats > Build Core Chart: builds the hexagon core chart and its spend controls under the selected
-// UI object (the Stats window's content), in StatIds.Cores order. Re-running replaces the old one. Staging: moves
-// into CrabSystem with CoreChartView once it's been played.
+// UI object (the Stats window's content), in StatIds.Cores order. Re-running replaces the old one but keeps its size,
+// position and the Chart's scale. The spend controls sit in the chart's bottom corners, as children of the Chart, so
+// they scale with it and stay inside the panel. Staging: moves into CrabSystem with CoreChartView once it's been played.
 
 public static class CoreChartBuilder
 {
@@ -24,14 +25,22 @@ public static class CoreChartBuilder
             return;
         }
 
-        Transform old = parent.Find(RootName);
-        if (old != null) Undo.DestroyObjectImmediate(old.gameObject);
+        RectTransform old = parent.Find(RootName) as RectTransform;
 
         RectTransform root = NewRect(RootName, parent, new Vector2(ChartSize + 160f, ChartSize + 140f));
-        Undo.RegisterCreatedObjectUndo(root.gameObject, "Build Core Chart");
-
         RectTransform chartRect = NewRect("Chart", root, new Vector2(ChartSize, ChartSize));
         chartRect.anchoredPosition = new Vector2(0f, 20f);
+
+        if (old != null)
+        {
+            KeepLayout(old, root);
+            root.SetSiblingIndex(old.GetSiblingIndex());
+            RectTransform oldChart = old.Find("Chart") as RectTransform;
+            if (oldChart != null) KeepLayout(oldChart, chartRect);
+            Undo.DestroyObjectImmediate(old.gameObject);
+        }
+
+        Undo.RegisterCreatedObjectUndo(root.gameObject, "Build Core Chart");
         CoreRadarGraphic chart = chartRect.gameObject.AddComponent<CoreRadarGraphic>();
         chart.raycastTarget = false;
 
@@ -44,7 +53,7 @@ public static class CoreChartBuilder
         for (int i = 0; i < StatIds.Cores.Length; i++)
             BuildAxis(axes.GetArrayElementAtIndex(i), chart, chartRect, i);
 
-        BuildSpendControls(so, root);
+        BuildSpendControls(so, chartRect);
         so.ApplyModifiedPropertiesWithoutUndo();
         Selection.activeGameObject = root.gameObject;
     }
@@ -65,19 +74,31 @@ public static class CoreChartBuilder
         axis.FindPropertyRelative("plus").objectReferenceValue = plus;
     }
 
-    private static void BuildSpendControls(SerializedObject so, RectTransform root)
+    // Chart space: the axis labels sit at 1.22 × the radius, so the bottom corners (below the lower-left and
+    // lower-right labels, either side of the bottom one) are free.
+    private static void BuildSpendControls(SerializedObject so, RectTransform chartRect)
     {
-        RectTransform spend = NewRect("Spend", root, new Vector2(ChartSize + 120f, 40f));
-        spend.anchoredPosition = new Vector2(0f, -(ChartSize * 0.5f + 40f));
+        RectTransform spend = NewRect("Spend", chartRect, Vector2.zero);
 
-        TMP_Text points = NewText("Points", spend, "Points: 0", 20f, new Vector2(-130f, 0f));
-        Button confirm = NewButton("Confirm", spend, "Confirm", new Vector2(40f, 0f), new Vector2(100f, 32f));
-        Button reset = NewButton("Reset", spend, "Reset", new Vector2(150f, 0f), new Vector2(90f, 32f));
+        float half = ChartSize * 0.5f;
+        TMP_Text points = NewText("Points", spend, "Points: 0", 20f, new Vector2(-half, -half * 1.2f));
+        Button confirm = NewButton("Confirm", spend, "Confirm", new Vector2(half, -half), new Vector2(100f, 32f));
+        Button reset = NewButton("Reset", spend, "Reset", new Vector2(half, -half * 1.27f), new Vector2(100f, 32f));
 
         so.FindProperty("spendControls").objectReferenceValue = spend.gameObject;
         so.FindProperty("pointsLabel").objectReferenceValue = points;
         so.FindProperty("confirmButton").objectReferenceValue = confirm;
         so.FindProperty("resetButton").objectReferenceValue = reset;
+    }
+
+    private static void KeepLayout(RectTransform from, RectTransform to)
+    {
+        to.anchorMin = from.anchorMin;
+        to.anchorMax = from.anchorMax;
+        to.pivot = from.pivot;
+        to.anchoredPosition = from.anchoredPosition;
+        to.sizeDelta = from.sizeDelta;
+        to.localScale = from.localScale;
     }
 
     private static RectTransform NewRect(string name, Transform parent, Vector2 size)
