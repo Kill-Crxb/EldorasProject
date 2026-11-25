@@ -78,7 +78,20 @@ MonoBehaviour:
     when: 1
     costStamina: 0
     costMana: 0
-  strikes: []
+  strikes:
+  - reachBonus: 0.25
+    arc: 45
+    heightMin: 1
+    heightMax: 1
+    lineOfSight: 1
+    sweep: 1
+  hitProcs: []
+  sequencePrerequisites: []
+  resourceThresholds: []
+  buffTransforms: []
+  targetConditions: []
+  chargeAbility: {fileID: 0}
+  chargeThreshold: 0.8
   abilityId: BasicAttack1
   abilityName: BasicAttack1
   description: 
@@ -100,19 +113,10 @@ MonoBehaviour:
     finalDamageMultiplier: 1
     requiredCasterFacts: []
     requiredTargetFacts: []
-  damageOverTimeEffects: []
   healEffects: []
-  healOverTimeEffects: []
   knockbackEffects:
   - force: 4
     direction: {x: 0, y: 0, z: 1}
     useRelativeDirection: 1
   movementEffects: []
   statusEffects: []
-  hitProcs: []
-  sequencePrerequisites: []
-  resourceThresholds: []
-  buffTransforms: []
-  targetConditions: []
-  chargeAbility: {fileID: 0}
-  chargeThreshold: 0.8
