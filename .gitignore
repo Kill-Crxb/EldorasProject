@@ -50,3 +50,21 @@ Thumbs.db
 /Assets/ThirdParty/Matthew Guz.meta
 /Assets/ThirdParty/Travis Game Assets/
 /Assets/ThirdParty/Travis Game Assets.meta
+
+# Third-party packs kept locally (2 Dec)
+/Assets/ThirdParty/AureDevGames/
+/Assets/ThirdParty/AureDevGames.meta
+/Assets/ThirdParty/PSX Assets/
+/Assets/ThirdParty/PSX Assets.meta
+/Assets/ThirdParty/Handpainted_Grass_and_Ground_Textures/
+/Assets/ThirdParty/Handpainted_Grass_and_Ground_Textures.meta
+/Assets/ThirdParty/Silver_Cats/
+/Assets/ThirdParty/Silver_Cats.meta
+/Assets/Fantasy RPG Icons Pack/
+/Assets/Fantasy RPG Icons Pack.meta
+
+# Test-run output and local backups
+/TestResults_*.xml
+/Assets/Resources/PerformanceTestRun*
+/_Backup_*/
+/Assets/**/*~/
