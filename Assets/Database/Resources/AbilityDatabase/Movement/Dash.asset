@@ -15,7 +15,8 @@ MonoBehaviour:
   effectCue: 1
   waitForAnimUnlock: 0
   maxDuration: 2
-  invulnSeconds: 0.2
+  invulnSeconds: 0.1
+  armorSeconds: 0
   castWhileMoving: 1
   useRootMotion: 0
   rootMotionScale: 1
@@ -32,14 +33,10 @@ MonoBehaviour:
   customForbiddenFacts: []
   resourceCosts:
   - resource: {fileID: 11400000, guid: 4cc10ff0880b2ba42a52ff48a27f66ce, type: 2}
-    cost: 5
+    cost: 6
     drain: 0
     refund: 0
-  - resource: {fileID: 11400000, guid: becee4767d3a4ce38e7662c4cf7d13d5, type: 2}
-    cost: 1
-    drain: 0
-    refund: 0
-  cooldown: 0
+  cooldown: 3
   castTime: 0
   blockDamageReduction: 0.5
   blockAngle: 120
@@ -80,12 +77,13 @@ MonoBehaviour:
   strikes: []
   abilityId: dash1
   abilityName: Dash
-  description: its just a dash WIP
+  description: Dodge variant. A long dash to escape or close in. I-frames only at the start.
   icon: {fileID: 21300000, guid: 6dacbaf720087474e976e2c25a7e0c0e, type: 3}
   abilityType: 2
   abilityCategory: 2
   tags:
   - dodge
+  - dash
   targetType: 4
   range: 0
   requiresLineOfSight: 0
@@ -96,11 +94,11 @@ MonoBehaviour:
   - movementType: 0
     directionSource: 1
     direction: {x: 0, y: 1, z: 1}
-    speed: 8
+    speed: 10
     speedStatId: mov.dash_speed
     duration: 2
-    speedCap: 9.2
-    frictionHoliday: 0.25
+    speedCap: 11
+    frictionHoliday: 0.35
     teleportDistance: 0
   statusEffects: []
   hitProcs: []

@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: CrabSystem.Editor::CrabSystem.CrabSystemSettings
   dataFolder: Assets/Database/Config
   itemFolder: Assets/Database/Resources/ItemDatabase
+  abilityFolder: Assets/Database/Resources/AbilityDatabase/BaseKit
+  enemyAbilityFolder: Assets/Database/Resources/AbilityDatabase/Monsters
   talentFolder: Assets/Database/Talents
   stagingFolder: Assets/_Staging
   thirdPartyFolders:

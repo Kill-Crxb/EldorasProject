@@ -25,19 +25,19 @@ MonoBehaviour:
   stopRange: 1.8
   slowRange: 1.5
   backOffRange: 1.1
-  guard: {fileID: 11400000, guid: d2a2c77dd656fa26a90cec8c9b87b943, type: 2}
+  guard: {fileID: 11400000, guid: fa062b12d2388ce45940626299755e19, type: 2}
   guardChance: 0.5
   guardHold: 0.8
   threatRange: 3
   deflectChance: 0.3
   deflectDelay: 0.08
   deflectLead: 4
-  dodge: {fileID: 11400000, guid: c083f1cf71991364891541c5fccf33d9, type: 2}
+  dodge: {fileID: 11400000, guid: d0f19574843d422cb5c58df4601e9138, type: 2}
   dodgeAwaySpeed: 1
   dodgeWindow: 0.3
   dodgeChance: 1
   dodgeSettle: 0.4
-  gapCloser: {fileID: 11400000, guid: 8044a4d633481d1b68767884d8cbd2ef, type: 2}
+  gapCloser: {fileID: 0}
   gapCloseMin: 4
   gapCloseMax: 8
   dashIn: {fileID: 11400000, guid: c083f1cf71991364891541c5fccf33d9, type: 2}

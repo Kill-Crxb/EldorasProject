@@ -10,17 +10,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 15c618fe18ae72648a35121c4b577a70, type: 3}
-  m_Name: ShadowRiposte
+  m_Name: Whirl
   m_EditorClassIdentifier: Assembly-CSharp::AbilityDefinition
   effectCue: 1
   waitForAnimUnlock: 1
-  maxDuration: 5
-  invulnSeconds: 0
+  maxDuration: 2
   castWhileMoving: 0
   useRootMotion: 1
-  rootMotionScale: 1
-  animationTrigger: DashThrust
-  directionalTrigger: 0
+  animationTrigger: Whirlwind
   castEffectPrefab: {fileID: 0}
   hitEffectPrefab: {fileID: 0}
   projectileData: {fileID: 0}
@@ -32,7 +29,7 @@ MonoBehaviour:
   customForbiddenFacts: []
   resourceCosts:
   - resource: {fileID: 11400000, guid: 4cc10ff0880b2ba42a52ff48a27f66ce, type: 2}
-    cost: 6
+    cost: 8
     drain: 0
     refund: 0
   cooldown: 0
@@ -45,48 +42,44 @@ MonoBehaviour:
   counterWindowDuration: 1
   blockStartupTime: 0.1
   parryFrames: 0
-  speedClass: 4
+  speedClass: 2
   frames:
-    startup: 51
-    active: 1
-    recovery: 68
+    startup: 0
+    active: 0
+    recovery: 0
     cancelFrom: 0
     cancelTo: 0
     iframeFrom: 0
     iframeTo: 0
     armorFrom: 0
     armorTo: 0
-    tell: 41
-  bakedClip: {fileID: 7400000, guid: bcc64286c57b34969b4fcd80a0d760df, type: 2}
-  bakedState: 1009139629
+    tell: 0
+  bakedClip: {fileID: 0}
+  bakedState: 0
   bakedLayer: 3
   bakedFade: 0
   bakedStartTime: 0
   hit:
-    guard: 1
-    onHit: 2
-    onHitFrames: 36
-    blockStamina: 7
-    blockAdvantage: -12
+    guard: 0
+    onHit: 1
+    onHitFrames: 43
+    blockStamina: 5
+    blockAdvantage: -16
     tracking: 0
     hitStop: 8
-    feel: 3
+    feel: 2
     bypass: 0
   routes: []
-  strikes:
-  - reachBonus: 0.5
-    arc: 30
-    heightMin: 0
-    heightMax: 2
-    lineOfSight: 1
-  abilityId: test_shadow_riposte
-  abilityName: Shadow Riposte
-  description: A wind-up, a blinding dash, then a thrust.
-  icon: {fileID: 21300000, guid: ec43947907fb8664ebb77fd084710de8, type: 3}
+  abilityId: whirl
+  abilityName: Whirl
+  description: A full circle that hits everyone around you. Base kit.
+  icon: {fileID: 21300000, guid: 0c255b2cf8156b1418522a078ad30bbe, type: 3}
   abilityType: 0
   abilityCategory: 1
-  tags: []
-  targetType: 1
+  tags:
+  - whirl
+  - basekit
+  targetType: 4
   range: 5
   requiresLineOfSight: 0
   damageEffects:
@@ -102,10 +95,7 @@ MonoBehaviour:
   damageOverTimeEffects: []
   healEffects: []
   healOverTimeEffects: []
-  knockbackEffects:
-  - force: 10
-    direction: {x: 0, y: 0, z: 1}
-    useRelativeDirection: 1
+  knockbackEffects: []
   movementEffects: []
   statusEffects: []
   hitProcs: []
@@ -115,3 +105,10 @@ MonoBehaviour:
   targetConditions: []
   chargeAbility: {fileID: 0}
   chargeThreshold: 0.8
+  strikes:
+  - reachBonus: 0
+    arc: 360
+    heightMin: 0
+    heightMax: 2
+    lineOfSight: 1
+    sweep: 0

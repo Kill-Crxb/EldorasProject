@@ -38,7 +38,7 @@ MonoBehaviour:
   counterWindowDuration: 1
   blockStartupTime: 0.1
   parryFrames: 0
-  speedClass: 1
+  speedClass: 2
   frames:
     startup: 28
     active: 1

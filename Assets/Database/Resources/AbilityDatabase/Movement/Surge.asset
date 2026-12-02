@@ -10,13 +10,18 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 15c618fe18ae72648a35121c4b577a70, type: 3}
-  m_Name: Block
+  m_Name: Surge
   m_EditorClassIdentifier: Assembly-CSharp::AbilityDefinition
-  effectCue: 1
-  waitForAnimUnlock: 1
+  effectCue: 0
+  waitForAnimUnlock: 0
   maxDuration: 2
+  invulnSeconds: 0
+  armorSeconds: 0.7
   castWhileMoving: 1
+  useRootMotion: 0
+  rootMotionScale: 1
   animationTrigger: 
+  directionalTrigger: 0
   castEffectPrefab: {fileID: 0}
   hitEffectPrefab: {fileID: 0}
   projectileData: {fileID: 0}
@@ -26,10 +31,8 @@ MonoBehaviour:
   overrideDefaults: 0
   customRequiredFacts: []
   customForbiddenFacts: []
-  nextInChain: {fileID: 0}
-  chainWindow: 0.5
   resourceCosts: []
-  cooldown: 0
+  cooldown: 8
   castTime: 0
   blockDamageReduction: 0.5
   blockAngle: 120
@@ -38,6 +41,7 @@ MonoBehaviour:
   parryEnablesCounter: 1
   counterWindowDuration: 1
   blockStartupTime: 0.1
+  parryFrames: 0
   speedClass: 0
   frames:
     startup: 0
@@ -49,6 +53,12 @@ MonoBehaviour:
     iframeTo: 0
     armorFrom: 0
     armorTo: 0
+    tell: 0
+  bakedClip: {fileID: 0}
+  bakedState: 0
+  bakedLayer: 0
+  bakedFade: 0
+  bakedStartTime: 0
   hit:
     guard: 0
     onHit: 0
@@ -60,21 +70,31 @@ MonoBehaviour:
     feel: 0
     bypass: 0
   routes: []
-  abilityId: BLK1
-  abilityName: Block
-  description: 
-  icon: {fileID: 0}
-  abilityType: 1
-  abilityCategory: 1
-  targetType: 1
-  range: 5
-  requiresLineOfSight: 1
+  strikes: []
+  abilityId: surge
+  abilityName: Surge
+  description: A committed rush forward. Hits still land but do not interrupt it. Base kit (Body / Endurance).
+  icon: {fileID: 21300000, guid: 6dacbaf720087474e976e2c25a7e0c0e, type: 3}
+  abilityType: 2
+  abilityCategory: 2
+  tags:
+  - surge
+  targetType: 4
+  range: 0
+  requiresLineOfSight: 0
   damageEffects: []
-  damageOverTimeEffects: []
   healEffects: []
-  healOverTimeEffects: []
   knockbackEffects: []
-  movementEffects: []
+  movementEffects:
+  - movementType: 0
+    directionSource: 0
+    direction: {x: 0, y: 0, z: 1}
+    speed: 7
+    speedStatId: 
+    duration: 0.7
+    speedCap: 8
+    frictionHoliday: 0.6
+    teleportDistance: 0
   statusEffects: []
   hitProcs: []
   sequencePrerequisites: []

@@ -10,32 +10,30 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 15c618fe18ae72648a35121c4b577a70, type: 3}
-  m_Name: DashThrust
+  m_Name: Throw
   m_EditorClassIdentifier: Assembly-CSharp::AbilityDefinition
   effectCue: 1
-  waitForAnimUnlock: 1
-  maxDuration: 5
-  invulnSeconds: 0
-  castWhileMoving: 0
-  useRootMotion: 1
-  rootMotionScale: 1
-  animationTrigger: DashThrust
-  directionalTrigger: 0
+  waitForAnimUnlock: 0
+  maxDuration: 2
+  castWhileMoving: 1
+  animationTrigger: qThrow
   castEffectPrefab: {fileID: 0}
   hitEffectPrefab: {fileID: 0}
-  projectileData: {fileID: 0}
+  projectileData: {fileID: 11400000, guid: 16e1e0c415eb4090a4ad69bf95e1996d, type: 2}
   requiredFactsAny: []
   requiredFactsAll: []
   forbiddenFactsAll: []
   overrideDefaults: 0
   customRequiredFacts: []
   customForbiddenFacts: []
+  nextInChain: {fileID: 0}
+  chainWindow: 0.5
   resourceCosts:
   - resource: {fileID: 11400000, guid: 4cc10ff0880b2ba42a52ff48a27f66ce, type: 2}
-    cost: 6
+    cost: 3
     drain: 0
     refund: 0
-  cooldown: 5
+  cooldown: 0
   castTime: 0
   blockDamageReduction: 0.5
   blockAngle: 120
@@ -45,48 +43,44 @@ MonoBehaviour:
   counterWindowDuration: 1
   blockStartupTime: 0.1
   parryFrames: 0
-  speedClass: 4
+  speedClass: 1
   frames:
-    startup: 51
-    active: 1
-    recovery: 68
+    startup: 0
+    active: 0
+    recovery: 0
     cancelFrom: 0
     cancelTo: 0
     iframeFrom: 0
     iframeTo: 0
     armorFrom: 0
     armorTo: 0
-    tell: 41
-  bakedClip: {fileID: 7400000, guid: bcc64286c57b34969b4fcd80a0d760df, type: 2}
-  bakedState: 1009139629
+  bakedClip: {fileID: 0}
+  bakedState: 0
   bakedLayer: 3
   bakedFade: 0
   bakedStartTime: 0
   hit:
-    guard: 1
-    onHit: 2
-    onHitFrames: 36
-    blockStamina: 7
-    blockAdvantage: -12
+    guard: 0
+    onHit: 1
+    onHitFrames: 18
+    blockStamina: 3
+    blockAdvantage: 0
     tracking: 0
-    hitStop: 8
-    feel: 3
+    hitStop: 4
+    feel: 1
     bypass: 0
   routes: []
-  strikes:
-  - reachBonus: 0.5
-    arc: 30
-    heightMin: 0
-    heightMax: 2
-    lineOfSight: 1
-  abilityId: DashThrust
-  abilityName: Dash Thrust
-  description: A wind-up, a blinding dash, then a thrust.
+  abilityId: throw
+  abilityName: Throw
+  description: A quick ranged throw. Rolls the thrown item dice. Base kit (Q).
   icon: {fileID: 21300000, guid: ec43947907fb8664ebb77fd084710de8, type: 3}
   abilityType: 0
   abilityCategory: 1
-  targetType: 1
-  range: 5
+  tags:
+  - throw
+  - basekit
+  targetType: 4
+  range: 20
   requiresLineOfSight: 0
   damageEffects:
   - useWeaponDamage: 1
@@ -101,10 +95,7 @@ MonoBehaviour:
   damageOverTimeEffects: []
   healEffects: []
   healOverTimeEffects: []
-  knockbackEffects:
-  - force: 10
-    direction: {x: 0, y: 0, z: 1}
-    useRelativeDirection: 1
+  knockbackEffects: []
   movementEffects: []
   statusEffects: []
   hitProcs: []

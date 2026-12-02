@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 15c618fe18ae72648a35121c4b577a70, type: 3}
-  m_Name: BasicAttack1
+  m_Name: Strike
   m_EditorClassIdentifier: Assembly-CSharp::AbilityDefinition
   effectCue: 1
   waitForAnimUnlock: 1
@@ -32,7 +32,7 @@ MonoBehaviour:
   customForbiddenFacts: []
   resourceCosts:
   - resource: {fileID: 11400000, guid: 4cc10ff0880b2ba42a52ff48a27f66ce, type: 2}
-    cost: 3
+    cost: 4
     drain: 0
     refund: 0
   cooldown: 0
@@ -45,7 +45,7 @@ MonoBehaviour:
   counterWindowDuration: 1
   blockStartupTime: 0.1
   parryFrames: 0
-  speedClass: 1
+  speedClass: 2
   frames:
     startup: 18
     active: 1
@@ -65,26 +65,21 @@ MonoBehaviour:
   hit:
     guard: 0
     onHit: 1
-    onHitFrames: 18
-    blockStamina: 4
-    blockAdvantage: -2
+    onHitFrames: 25
+    blockStamina: 5
+    blockAdvantage: -4
     tracking: 0
-    hitStop: 4
+    hitStop: 6
     feel: 1
     bypass: 0
-  routes:
-  - into: {fileID: 11400000, guid: 9ebeac94c51d0744e9c6909a78ae9f95, type: 2}
-    intoCategory: 1
-    when: 1
-    costStamina: 0
-    costMana: 0
+  routes: []
   strikes:
-  - reachBonus: 0.25
-    arc: 45
-    heightMin: 1
-    heightMax: 1
+  - reachBonus: 0
+    arc: 30
+    heightMin: 0
+    heightMax: 2
     lineOfSight: 1
-    sweep: 1
+    sweep: 0
   hitProcs: []
   sequencePrerequisites: []
   resourceThresholds: []
@@ -92,14 +87,15 @@ MonoBehaviour:
   targetConditions: []
   chargeAbility: {fileID: 0}
   chargeThreshold: 0.8
-  abilityId: BasicAttack1
-  abilityName: BasicAttack1
-  description: 
+  abilityId: strike
+  abilityName: Strike
+  description: A balanced single-target hit. The filler. Base kit.
   icon: {fileID: 21300000, guid: ec43947907fb8664ebb77fd084710de8, type: 3}
   abilityType: 0
   abilityCategory: 1
   tags:
-  - basic
+  - strike
+  - basekit
   targetType: 1
   range: 5
   requiresLineOfSight: 0
@@ -114,9 +110,6 @@ MonoBehaviour:
     requiredCasterFacts: []
     requiredTargetFacts: []
   healEffects: []
-  knockbackEffects:
-  - force: 4
-    direction: {x: 0, y: 0, z: 1}
-    useRelativeDirection: 1
+  knockbackEffects: []
   movementEffects: []
   statusEffects: []
