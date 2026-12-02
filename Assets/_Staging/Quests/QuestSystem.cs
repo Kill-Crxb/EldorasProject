@@ -8,7 +8,9 @@ using UnityEngine;
 //
 // Objectives hear about the world through Report, an entry point the server can own: kills come from this brain's
 // own DamageSystem.OnKill (matched on the victim's archetype id), Talk from a QuestGiver when a conversation opens,
-// Reach from a QuestLocation trigger. Nothing else needs to know quests exist.
+// Reach from a QuestLocation trigger, Find from the inventory's OnItemAdded (never raised by a load, B18), Interact
+// from this brain's InteractionSystem. Have is a state objective: recounted whenever the inventory changes, so it
+// can go back down until its stage completes. Nothing else needs to know quests exist.
 
 namespace CrabSystem
 {
@@ -38,6 +40,8 @@ namespace CrabSystem
 
         private ControllerBrain brain;
         private DamageSystem damage;
+        private InventorySystem inventory;
+        private InteractionSystem interaction;
         private readonly List<QuestProgress> active = new List<QuestProgress>();
         private readonly HashSet<string> completed = new HashSet<string>();
 
@@ -53,12 +57,23 @@ namespace CrabSystem
         {
             brain = controllerBrain;
             damage = brain.Damage;
+            inventory = brain.GetModule<InventorySystem>();
+            interaction = brain.GetModule<InteractionSystem>();
+
             if (damage != null) damage.OnKill += HandleKill;
+            if (inventory != null) inventory.OnItemAdded += HandleItemAdded;
+            if (inventory != null) inventory.OnInventoryChanged += RecountHave;
+            if (interaction != null) interaction.InteractedWith += HandleInteracted;
+            if (interaction != null) interaction.Used += HandleUsed;
         }
 
         void OnDestroy()
         {
             if (damage != null) damage.OnKill -= HandleKill;
+            if (inventory != null) inventory.OnItemAdded -= HandleItemAdded;
+            if (inventory != null) inventory.OnInventoryChanged -= RecountHave;
+            if (interaction != null) interaction.InteractedWith -= HandleInteracted;
+            if (interaction != null) interaction.Used -= HandleUsed;
         }
 
         public void UpdateModule() { }
@@ -78,8 +93,10 @@ namespace CrabSystem
         {
             if (!CanAccept(quest)) return false;
 
-            active.Add(new QuestProgress { questId = quest.questId, stage = 0, counts = new int[quest.stages[0].objectives.Count] });
+            var progress = new QuestProgress { questId = quest.questId, stage = 0, counts = new int[quest.stages[0].objectives.Count] };
+            active.Add(progress);
             Announce($"Quest accepted: {quest.displayName}", questColor);
+            RecountHave(quest, progress);
             Notify();
             return true;
         }
@@ -132,6 +149,50 @@ namespace CrabSystem
             Report(ObjectiveType.Kill, victim.Identity.ArchetypeId);
         }
 
+        private void HandleItemAdded(ItemInstance item) => Report(ObjectiveType.Find, item.definitionId, item.stackCount);
+
+        private void HandleInteracted(InteractionSystem target) => Report(ObjectiveType.Interact, QuestTarget.IdOf(target.gameObject, target.Brain));
+
+        private void HandleUsed(IUsable usable)
+        {
+            var component = usable as Component;
+            if (component != null) Report(ObjectiveType.Interact, QuestTarget.IdOf(component.gameObject, null));
+        }
+
+        private void RecountHave()
+        {
+            bool changed = false;
+            for (int i = active.Count - 1; i >= 0; i--)
+                changed |= RecountHave(QuestLookup.Get(active[i].questId), active[i]);
+
+            if (changed) Notify();
+        }
+
+        // Sets each Have counter to what the inventory holds now (capped at the need), then completes the stage if
+        // that finished it. Returns whether any counter moved.
+        private bool RecountHave(QuestDefinition quest, QuestProgress progress)
+        {
+            IInventoryProvider items = inventory;
+            if (quest == null || items == null || progress.stage >= quest.stages.Count) return false;
+
+            QuestStage stage = quest.stages[progress.stage];
+            bool changed = false;
+            for (int o = 0; o < stage.objectives.Count; o++)
+            {
+                QuestObjective objective = stage.objectives[o];
+                if (objective.type != ObjectiveType.Have) continue;
+
+                int held = Mathf.Min(objective.requiredCount, items.GetItemCount(objective.targetId));
+                if (held == progress.counts[o]) continue;
+
+                progress.counts[o] = held;
+                changed = true;
+            }
+
+            if (changed && StageDone(stage, progress)) CompleteStage(quest, progress);
+            return changed;
+        }
+
         private bool Advance(QuestProgress progress, ObjectiveType type, string targetId, int amount)
         {
             QuestDefinition quest = QuestLookup.Get(progress.questId);
@@ -170,6 +231,7 @@ namespace CrabSystem
             if (progress.stage < quest.stages.Count)
             {
                 progress.counts = new int[quest.stages[progress.stage].objectives.Count];
+                RecountHave(quest, progress);
                 return;
             }
 
@@ -250,6 +312,7 @@ namespace CrabSystem
                 foreach (QuestProgress progress in data.active) RestoreActive(progress);
             }
 
+            RecountHave();
             Changed?.Invoke();
             QuestLocation.RefreshAll(this);
         }

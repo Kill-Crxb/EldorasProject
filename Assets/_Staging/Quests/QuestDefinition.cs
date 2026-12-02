@@ -13,7 +13,10 @@ namespace CrabSystem
     {
         Kill,
         Reach,
-        Talk
+        Talk,
+        Find,
+        Interact,
+        Have
     }
 
     [CreateAssetMenu(fileName = "Quest_New", menuName = "CrabSystem/Quests/Quest")]
@@ -51,7 +54,8 @@ namespace CrabSystem
     public class QuestObjective
     {
         public ObjectiveType type;
-        [Tooltip("Kill / Talk: an archetype id. Reach: a QuestLocation's locationId.")]
+        [Tooltip("Kill / Talk: an archetype id. Reach: a QuestLocation's locationId. Find / Have: an item id. " +
+                 "Interact: a QuestTarget's targetId, or an archetype id for an NPC or corpse without one.")]
         public string targetId;
         [Min(1)] public int requiredCount = 1;
         [Tooltip("Shown in the tracker, e.g. \"Rabbits slain\".")]

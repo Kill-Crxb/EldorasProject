@@ -7,7 +7,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Tools > Crab > Quests > Build Zoo Tutorial. Writes the two tutorial quests, makes Sloana a talkable quest giver,
+// Tools > Crab > Quests > Build Zoo Tutorial. Writes the three tutorial quests, makes Sloana a talkable quest giver,
 // adds QuestSystem to Base_PC, and puts Sloana, the training-ground marker and the quest tracker into the open Zoo.
 // Safe to re-run: quests are updated in place, scene objects are found by name and moved, not duplicated.
 // Enemies for Pest Control are placed by hand (Dashboard > Play > Enemies).
@@ -51,9 +51,10 @@ public static class QuestTutorialBuilder
 
         QuestDefinition firstSteps = FirstSteps();
         QuestDefinition pestControl = PestControl();
+        QuestDefinition pelts = Pelts();
         AssetDatabase.SaveAssets();
 
-        SetUpSloana(new List<QuestDefinition> { firstSteps, pestControl }, Dialogue());
+        SetUpSloana(new List<QuestDefinition> { firstSteps, pestControl, pelts }, Dialogue());
         AddQuestSystem();
         PlaceGiver(spawn);
         PlaceLocation(spawn);
@@ -92,6 +93,24 @@ public static class QuestTutorialBuilder
                 Objective(ObjectiveType.Kill, "rabbit", 3, "Rabbits slain"),
                 Objective(ObjectiveType.Kill, "slime", 2, "Slimes slain")),
             Stage("Return to Sloana", 120, Objective(ObjectiveType.Talk, GiverId, 1, "Return to Sloana"))
+        };
+        return Save(quest);
+    }
+
+    // Interact (loot a rabbit corpse) and Have (pelts in the bag; drop one and the count goes back down).
+    private static QuestDefinition Pelts()
+    {
+        QuestDefinition quest = Quest("Quest_Pelts", "tutorial_pelts", "Pelts for Sloana", "tutorial_pest_control");
+        quest.description = "Sloana wants rabbit pelts. Search the rabbits you kill.";
+        quest.offerText = "Those rabbits are good for more than target practice. Search a few and bring me two pelts.";
+        quest.acceptText = "Two pelts. Don't sell them before I see them.";
+        quest.completeText = "Good, clean pelts. Keep them, I just wanted to see you check your kills.";
+        quest.stages = new List<QuestStage>
+        {
+            Stage("Gather pelts", 0,
+                Objective(ObjectiveType.Interact, "rabbit", 1, "Search a rabbit"),
+                Objective(ObjectiveType.Have, "rabbit_pelt", 2, "Rabbit pelts")),
+            Stage("Return to Sloana", 80, Objective(ObjectiveType.Talk, GiverId, 1, "Return to Sloana"))
         };
         return Save(quest);
     }
