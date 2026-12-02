@@ -1,5 +1,84 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-8780730205701657649
+MonoBehaviour:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c1e640e10163214749cceced4c0e78ae, type: 3}
+  m_Name: MangaFilter
+  m_EditorClassIdentifier: Assembly-CSharp::MangaFilter
+  active: 0
+  paperColor:
+    m_OverrideState: 1
+    m_Value: {r: 0.97, g: 0.95, b: 0.9, a: 1}
+  inkColor:
+    m_OverrideState: 1
+    m_Value: {r: 0.05, g: 0.05, b: 0.07, a: 1}
+  whitePoint:
+    m_OverrideState: 1
+    m_Value: 0.75
+  blackPoint:
+    m_OverrideState: 1
+    m_Value: 0.2
+  toneSteps:
+    m_OverrideState: 1
+    m_Value: 3
+  shadowPoint:
+    m_OverrideState: 1
+    m_Value: 0.2
+  dotsEnabled:
+    m_OverrideState: 0
+    m_Value: 1
+  dotDensity:
+    m_OverrideState: 0
+    m_Value: 160
+  dotAngle:
+    m_OverrideState: 0
+    m_Value: 45
+  hatchEnabled:
+    m_OverrideState: 0
+    m_Value: 0
+  hatchDensity:
+    m_OverrideState: 0
+    m_Value: 120
+  hatchAngle:
+    m_OverrideState: 0
+    m_Value: 135
+  hatchWidth:
+    m_OverrideState: 0
+    m_Value: 0.5
+  hatchStart:
+    m_OverrideState: 0
+    m_Value: 0
+  crossHatchEnabled:
+    m_OverrideState: 0
+    m_Value: 0
+  crossHatchAngle:
+    m_OverrideState: 0
+    m_Value: 45
+  crossHatchStart:
+    m_OverrideState: 0
+    m_Value: 0.5
+  lineWobble:
+    m_OverrideState: 0
+    m_Value: 0
+  wobbleScale:
+    m_OverrideState: 0
+    m_Value: 30
+  toneNoise:
+    m_OverrideState: 0
+    m_Value: 0
+  paperGrain:
+    m_OverrideState: 0
+    m_Value: 0
+  intensity:
+    m_OverrideState: 1
+    m_Value: 1
 --- !u!114 &-6426872899383445973
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -22,6 +101,9 @@ MonoBehaviour:
   diffusionThreshold:
     m_OverrideState: 1
     m_Value: 1.1
+  diffusionKnee:
+    m_OverrideState: 0
+    m_Value: 0.5
   gradientIntensity:
     m_OverrideState: 1
     m_Value: 0.25
@@ -36,13 +118,13 @@ MonoBehaviour:
     m_Value: 90
   depthTintIntensity:
     m_OverrideState: 1
-    m_Value: 0.35
+    m_Value: 0.15
   depthTintColor:
     m_OverrideState: 1
     m_Value: {r: 0.72, g: 0.82, b: 0.95, a: 1}
   depthTintStart:
     m_OverrideState: 1
-    m_Value: 30
+    m_Value: 200
   depthTintEnd:
     m_OverrideState: 1
     m_Value: 250
@@ -177,6 +259,8 @@ MonoBehaviour:
   - {fileID: 6031246562760799496}
   - {fileID: -1761064704640506358}
   - {fileID: -6426872899383445973}
+  - {fileID: -8780730205701657649}
+  - {fileID: 3721201473481403591}
 --- !u!114 &869309719374595945
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -233,6 +317,85 @@ MonoBehaviour:
   gain:
     m_OverrideState: 1
     m_Value: {x: 1, y: 0.9978415, z: 0.9526514, w: -0.0034030194}
+--- !u!114 &3721201473481403591
+MonoBehaviour:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 731c4c0147d3738b490fe7b07689e34e, type: 3}
+  m_Name: MangaOverlay
+  m_EditorClassIdentifier: Assembly-CSharp::MangaOverlay
+  active: 1
+  paperColor:
+    m_OverrideState: 1
+    m_Value: {r: 0.97, g: 0.95, b: 0.9, a: 1}
+  inkColor:
+    m_OverrideState: 1
+    m_Value: {r: 0.05, g: 0.05, b: 0.07, a: 1}
+  whitePoint:
+    m_OverrideState: 1
+    m_Value: 0.346
+  blackPoint:
+    m_OverrideState: 1
+    m_Value: 0
+  toneSteps:
+    m_OverrideState: 1
+    m_Value: 3
+  shadowPoint:
+    m_OverrideState: 1
+    m_Value: 0.208
+  dotsEnabled:
+    m_OverrideState: 1
+    m_Value: 0
+  dotDensity:
+    m_OverrideState: 0
+    m_Value: 160
+  dotAngle:
+    m_OverrideState: 0
+    m_Value: 45
+  hatchEnabled:
+    m_OverrideState: 1
+    m_Value: 1
+  hatchDensity:
+    m_OverrideState: 1
+    m_Value: 229
+  hatchAngle:
+    m_OverrideState: 0
+    m_Value: 135
+  hatchWidth:
+    m_OverrideState: 1
+    m_Value: 1
+  hatchStart:
+    m_OverrideState: 1
+    m_Value: 0.135
+  crossHatchEnabled:
+    m_OverrideState: 1
+    m_Value: 1
+  crossHatchAngle:
+    m_OverrideState: 1
+    m_Value: 79
+  crossHatchStart:
+    m_OverrideState: 1
+    m_Value: 0
+  lineWobble:
+    m_OverrideState: 1
+    m_Value: 0.48
+  wobbleScale:
+    m_OverrideState: 1
+    m_Value: 74
+  toneNoise:
+    m_OverrideState: 1
+    m_Value: 0
+  paperGrain:
+    m_OverrideState: 0
+    m_Value: 0.25
+  alpha:
+    m_OverrideState: 1
+    m_Value: 0.5
 --- !u!114 &3785408466503953786
 MonoBehaviour:
   m_ObjectHideFlags: 3

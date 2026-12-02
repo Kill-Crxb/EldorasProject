@@ -1,5 +1,20 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-4813427109914678225
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f215c88e6ae45329b93c53649886485e, type: 3}
+  m_Name: MangaFilterFeature
+  m_EditorClassIdentifier: Assembly-CSharp::MangaFilterFeature
+  m_Active: 1
+  shader: {fileID: 4800000, guid: 6070ec7d959098230bbc98a95e99ddf4, type: 3}
+  injectionPoint: 600
 --- !u!114 &-3987443584955524460
 MonoBehaviour:
   m_ObjectHideFlags: 1
@@ -87,7 +102,8 @@ MonoBehaviour:
   - {fileID: 7833122117494664109}
   - {fileID: -686475078459631294}
   - {fileID: -3987443584955524460}
-  m_RendererFeatureMap: ad6b866f10d7b46c425941a18d2679f694dad0942fc1a9c8l
+  - {fileID: -4813427109914678225}
+  m_RendererFeatureMap: ad6b866f10d7b46c425941a18d2679f694dad0942fc1a9c82fec4cd18b4533bdl
   xrSystemData: {fileID: 0}
   postProcessData: {fileID: 11400000, guid: 41439944d30ece34e96484bdb6645b55, type: 2}
   m_AssetVersion: 3

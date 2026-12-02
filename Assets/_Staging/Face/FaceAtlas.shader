@@ -12,6 +12,10 @@
 //
 // Look direction: Iris Look is -1..1 per axis, scaled by Iris Travel. Flip an axis by making
 // its travel negative.
+//
+// Stealth fade: _Fade discards pixels with the same 4x4 ordered dither as Crab/FlatToon Skin
+// Layers (CrabToonSkinSurface.hlsl), so the face drops the same screen pixels as the head
+// under it. Keep the two Bayer tables identical; share one include on promotion.
 
 Shader "Crab/Face Atlas (Staging)"
 {
@@ -42,6 +46,9 @@ Shader "Crab/Face Atlas (Staging)"
         _ShadeSoftness ("Terminator Softness", Range(0.0, 0.5)) = 0.015
 
         _ZOffset ("Depth Offset (view units, toward camera)", Float) = 0.002
+
+        [Header(Stealth Fade)][Space(4)]
+        _Fade ("Fade (1 visible, 0 gone, driven at runtime)", Range(0,1)) = 1
     }
 
     SubShader
@@ -90,6 +97,7 @@ Shader "Crab/Face Atlas (Staging)"
                 half   _ShadeThreshold;
                 half   _ShadeSoftness;
                 float  _ZOffset;
+                half   _Fade;
             CBUFFER_END
 
             TEXTURE2D(_WhiteTex); SAMPLER(sampler_WhiteTex);
@@ -114,6 +122,14 @@ Shader "Crab/Face Atlas (Staging)"
                 UNITY_VERTEX_INPUT_INSTANCE_ID
                 UNITY_VERTEX_OUTPUT_STEREO
             };
+
+            static const float Bayer4[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
+
+            half DitherThreshold(float2 pixel)
+            {
+                uint2 p = uint2(pixel) % 4;
+                return (Bayer4[p.y * 4 + p.x] + 0.5h) / 16.0h;
+            }
 
             // Cell 0 is top-left; cells run left to right, then down. UV v grows upward, so rows subtract.
             float2 CellOffset(float cell)
@@ -157,6 +173,7 @@ Shader "Crab/Face Atlas (Staging)"
             half4 FaceFragment(Varyings IN) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(IN);
+                clip(_Fade - DitherThreshold(IN.positionCS.xy));
 
                 float2 expressionUV = IN.uv + CellOffset(_ExpressionCell);
                 float2 irisUV = IN.uv + CellOffset(_IrisCell) - _IrisLook.xy * _IrisRange.xy;

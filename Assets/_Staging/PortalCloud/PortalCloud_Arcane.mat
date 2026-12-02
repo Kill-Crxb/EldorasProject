@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: PortalCloud_Arcane
+  m_Shader: {fileID: 4800000, guid: 0ce369d4d3844e80ad4206b54c2d01f2, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _RampTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _MouthRadius: 14
+    - _Height: 9
+    - _Flare: 0.6
+    - _MouthDroop: 1.5
+    - _Wobble: 0.12
+    - _WobbleScale: 2.5
+    - _WobbleSpeed: 0.25
+    - _LayerCount: 18
+    - _InnerScale: 0.35
+    - _Depth: 6
+    - _Dither: 1
+    - _SwirlSpeed: 0.04
+    - _LayerSpeedUp: 1.5
+    - _CounterRotate: 0
+    - _CoreSpinUp: 1
+    - _SpinUpCycle: 8
+    - _Twist: 0.6
+    - _Arms: 3
+    - _ArmStrength: 0.35
+    - _NoiseScale: 2.5
+    - _RadialScale: 4
+    - _Warp: 1.2
+    - _Inflow: 0.12
+    - _Morph: 0.08
+    - _Coverage: 0.42
+    - _LayerThin: 0.1
+    - _EdgeSoftness: 0.1
+    - _Bands: 0
+    - _Opacity: 0.9
+    - _ColorByLayer: 0.7
+    - _ColorBands: 0
+    - _UseRamp: 0
+    - _RampIntensity: 1
+    - _EdgeWidth: 0.25
+    - _ApexGlow: 1
+    - _PulseSpeed: 0.3
+    - _PulseAmount: 0.2
+    - _FogAmount: 0.4
+    - _PhaseOrder: 0
+    - _PhaseStagger: 0.6
+    - _PhaseGrow: 0.3
+    - _PhaseDrop: 6
+    - _PhaseWash: 0.6
+    - _MouthFade: 0.15
+    - _ApexFade: 0.06
+    - _GrazingFade: 0.6
+    - _SoftDistance: 2
+    - _NearFade: 3
+    - _DstBlend: 10
+    m_Colors:
+    - _RimColor: {r: 0.18, g: 0.06, b: 0.35, a: 1}
+    - _MidColor: {r: 0.55, g: 0.2, b: 0.85, a: 1}
+    - _CoreColor: {r: 1.6, g: 2.2, b: 3, a: 1}
+    - _EdgeColor: {r: 0.9, g: 0.6, b: 1.4, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

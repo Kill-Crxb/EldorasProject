@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: PortalRings_Ink
+  m_Shader: {fileID: 4800000, guid: 9e8b20b53890401fbe8fad38d21f5795, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AlternateDirection: 0.94
+    - _BandWidth: 0.35
+    - _BaseHeight: -2.16
+    - _CollapseSpeed: 0.04
+    - _CoreStart: 0.8
+    - _CurlChance: 0.6
+    - _CurlReverse: 0
+    - _CurlSize: 0.9
+    - _CurlTurns: 1.6
+    - _CurlWidth: 0.14
+    - _FogAmount: 0.4
+    - _Hold: 1
+    - _InnerFaster: 0
+    - _InnerLobes: 0.6
+    - _InnerOutline: 0.6
+    - _LobeJitter: 0.5
+    - _LobeSize: 0.12
+    - _Lobes: 14
+    - _OuterRadius: 12.1
+    - _OutlineWidth: 0.35
+    - _PhaseGrow: 0.4
+    - _RingCount: 8
+    - _RingRotate: 0.05
+    - _Rise: 10.81
+    - _ShadeSplit: 0.35
+    - _SpawnFade: 0.1
+    - _SpeedVariation: 0.39
+    - _SwallowFade: 0.15
+    - _ToneBands: 4
+    - _TunnelSpacing: 0.31
+    m_Colors:
+    - _CoreColor: {r: 1.4, g: 1.8, b: 2.6, a: 1}
+    - _CurlColor: {r: 0.45, g: 0.45, b: 0.48, a: 1}
+    - _InnerColor: {r: 0.42, g: 0.42, b: 0.45, a: 1}
+    - _OuterColor: {r: 0.84, g: 0.84, b: 0.84, a: 1}
+    - _OutlineColor: {r: 0.05, g: 0.05, b: 0.07, a: 1}
+    - _ShadeColor: {r: 0.78, g: 0.78, b: 0.82, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
