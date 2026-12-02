@@ -146,3 +146,117 @@ MonoBehaviour:
     defaultBool: 0
     defaultFloat: 0
     defaultInt: 0
+  - keyName: IsExecutingAbility
+    type: 0
+    description: An ability is playing (AbilitySystem)
+    defaultBool: 0
+    defaultFloat: 0
+    defaultInt: 0
+  - keyName: IsInvincible
+    type: 0
+    description: Invulnerable frames are up (AbilitySystem)
+    defaultBool: 0
+    defaultFloat: 0
+    defaultInt: 0
+  - keyName: IsBlocking
+    type: 0
+    description: Guard is raised (GuardModule)
+    defaultBool: 0
+    defaultFloat: 0
+    defaultInt: 0
+  - keyName: IsInConversation
+    type: 0
+    description: In a dialogue (DialogueSystem)
+    defaultBool: 0
+    defaultFloat: 0
+    defaultInt: 0
+  - keyName: IsUnarmed
+    type: 0
+    description: No weapon in hand (item fact)
+    defaultBool: 0
+    defaultFloat: 0
+    defaultInt: 0
+  - keyName: Unseen
+    type: 0
+    description: Started the move unseen; hits roll with advantage (stealth module)
+    defaultBool: 0
+    defaultFloat: 0
+    defaultInt: 0
+  - keyName: IsRunning
+    type: 0
+    description: Run gait and moving (MovementSystem)
+    defaultBool: 0
+    defaultFloat: 0
+    defaultInt: 0
+  - keyName: IsSprinting
+    type: 0
+    description: Sprint gait and moving (MovementSystem)
+    defaultBool: 0
+    defaultFloat: 0
+    defaultInt: 0
+  - keyName: SpeedBlend
+    type: 1
+    description: 0 at run threshold, 1 at sprint threshold (MovementSystem)
+    defaultBool: 0
+    defaultFloat: 0
+    defaultInt: 0
+  - keyName: SprintGranted
+    type: 0
+    description: Run gait is served at sprint speed (status, ability or talent grant)
+    defaultBool: 0
+    defaultFloat: 0
+    defaultInt: 0
+  - keyName: DoubleJumpGranted
+    type: 0
+    description: One extra air jump (status, ability or talent grant)
+    defaultBool: 0
+    defaultFloat: 0
+    defaultInt: 0
+  - keyName: CannotJump
+    type: 0
+    description: Unable to jump
+    defaultBool: 0
+    defaultFloat: 0
+    defaultInt: 0
+  - keyName: CannotSprint
+    type: 0
+    description: Unable to sprint; beats SprintGranted
+    defaultBool: 0
+    defaultFloat: 0
+    defaultInt: 0
+  - keyName: CannotBlock
+    type: 0
+    description: Unable to use Defense abilities
+    defaultBool: 0
+    defaultFloat: 0
+    defaultInt: 0
+  - keyName: CannotDodge
+    type: 0
+    description: Unable to use Movement abilities
+    defaultBool: 0
+    defaultFloat: 0
+    defaultInt: 0
+  - keyName: MoveRooted
+    type: 0
+    description: Ability without castWhileMoving is playing (AbilitySystem)
+    defaultBool: 0
+    defaultFloat: 0
+    defaultInt: 0
+  - keyName: RootMotionDriven
+    type: 0
+    description: Root-motion ability is playing (AbilitySystem)
+    defaultBool: 0
+    defaultFloat: 0
+    defaultInt: 0
+  - keyName: RootMotionScale
+    type: 1
+    description: Share of the clip's travel the root-motion move keeps (AbilitySystem)
+    defaultBool: 0
+    defaultFloat: 1
+    defaultInt: 0
+  - keyName: IsDrawingSigns
+    type: 0
+    description: Entering a sign sequence (SpellcraftSystem)
+    defaultBool: 0
+    defaultFloat: 0
+    defaultInt: 0
