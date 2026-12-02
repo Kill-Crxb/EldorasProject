@@ -106,8 +106,9 @@ namespace CrabSystem
             if (string.IsNullOrEmpty(targetId) || amount <= 0) return;
 
             bool changed = false;
-            for (int i = active.Count - 1; i >= 0; i--)
-                changed |= Advance(active[i], type, targetId, amount);
+            // A snapshot: paying a stage can grant items, whose events re-enter here and finish other quests.
+            foreach (QuestProgress progress in active.ToArray())
+                changed |= active.Contains(progress) && Advance(progress, type, targetId, amount);
 
             if (changed) Notify();
         }
@@ -162,8 +163,8 @@ namespace CrabSystem
         private void RecountHave()
         {
             bool changed = false;
-            for (int i = active.Count - 1; i >= 0; i--)
-                changed |= RecountHave(QuestLookup.Get(active[i].questId), active[i]);
+            foreach (QuestProgress progress in active.ToArray())
+                changed |= active.Contains(progress) && RecountHave(QuestLookup.Get(progress.questId), progress);
 
             if (changed) Notify();
         }
