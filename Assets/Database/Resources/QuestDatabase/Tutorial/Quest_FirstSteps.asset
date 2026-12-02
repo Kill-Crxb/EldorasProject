@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65c1b766a1ca8868da7081d933f89278, type: 3}
+  m_Name: Quest_FirstSteps
+  m_EditorClassIdentifier: Assembly-CSharp::CrabSystem.QuestDefinition
+  questId: tutorial_first_steps
+  displayName: First Steps
+  description: Sloana wants to see you can find your way to the training ground.
+  requiresQuestId: 
+  offerText: New around here? Before I trust you with anything, walk out to the training ground. Look for the glow, then come back.
+  acceptText: Off you go. It's not far.
+  completeText: You found it, and you came back. That's more than most manage.
+  stages:
+  - stageName: Find the training ground
+    objectives:
+    - type: 1
+      targetId: zoo_training_ground
+      requiredCount: 1
+      label: Find the training ground
+    xp: 0
+    items: []
+    rewards: []
+  - stageName: Return to Sloana
+    objectives:
+    - type: 2
+      targetId: npc_sloana
+      requiredCount: 1
+      label: Return to Sloana
+    xp: 50
+    items: []
+    rewards: []

@@ -1,5 +1,52 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &2664577371904884189
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200609649050788914}
+  - component: {fileID: 4748319646876022715}
+  m_Layer: 0
+  m_Name: Quest_Giver
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &200609649050788914
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2664577371904884189}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7337030724530689937}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4748319646876022715
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2664577371904884189}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c2aae093b69352afdaa6b57a2e930cc6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CrabSystem.QuestGiver
+  quests:
+  - {fileID: 11400000, guid: 6d5b87a375dee2106b8d5f2e17da850e, type: 2}
+  - {fileID: 11400000, guid: 0195c1db5af369fd8acd0ac8c0a252bc, type: 2}
 --- !u!1 &3967779695046531250
 GameObject:
   m_ObjectHideFlags: 0
@@ -130,6 +177,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1744885828293244499, guid: dc71cdd5d88c18b46a75a83e2e707e21, type: 3}
+      propertyPath: canInteractMultipleTimes
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 1813184987382009793, guid: dc71cdd5d88c18b46a75a83e2e707e21, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -170,13 +221,24 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2323303113829860281, guid: dc71cdd5d88c18b46a75a83e2e707e21, type: 3}
+      propertyPath: m_Layer
+      value: 14
+      objectReference: {fileID: 0}
     - target: {fileID: 2876641701607941056, guid: dc71cdd5d88c18b46a75a83e2e707e21, type: 3}
       propertyPath: m_Name
       value: NPC_Sloana
       objectReference: {fileID: 0}
+    - target: {fileID: 3625547732155434194, guid: dc71cdd5d88c18b46a75a83e2e707e21, type: 3}
+      propertyPath: database
+      value: 
+      objectReference: {fileID: 11400000, guid: 940d36757b4db13e699e1a30cd7de399, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 7646720724868487847, guid: dc71cdd5d88c18b46a75a83e2e707e21, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 200609649050788914}
     - targetCorrespondingSourceObject: {fileID: 2009927511947003001, guid: dc71cdd5d88c18b46a75a83e2e707e21, type: 3}
       insertIndex: -1
       addedObject: {fileID: 3429817674031532940}
@@ -212,6 +274,11 @@ MonoBehaviour:
   archetype: {fileID: 11400000, guid: a14a3c9ee90f8b71a97ccbc6b337db91, type: 2}
   level: 14
   brain: {fileID: 9034156124257513687}
+--- !u!4 &7337030724530689937 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7646720724868487847, guid: dc71cdd5d88c18b46a75a83e2e707e21, type: 3}
+  m_PrefabInstance: {fileID: 1138501882853985590}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &9034156124257513687 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8255942882954444257, guid: dc71cdd5d88c18b46a75a83e2e707e21, type: 3}

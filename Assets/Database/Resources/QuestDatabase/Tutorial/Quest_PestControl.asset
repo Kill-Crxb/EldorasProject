@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65c1b766a1ca8868da7081d933f89278, type: 3}
+  m_Name: Quest_PestControl
+  m_EditorClassIdentifier: Assembly-CSharp::CrabSystem.QuestDefinition
+  questId: tutorial_pest_control
+  displayName: Pest Control
+  description: Rabbits and slimes are overrunning the Zoo. Thin them out.
+  requiresQuestId: tutorial_first_steps
+  offerText: Now for some real work. The rabbits and slimes are everywhere. Kill three rabbits and two slimes, then report back.
+  acceptText: Mind the slimes. They hit harder than they look.
+  completeText: Much quieter already. Here, you've earned this.
+  stages:
+  - stageName: Clear the pests
+    objectives:
+    - type: 0
+      targetId: rabbit
+      requiredCount: 3
+      label: Rabbits slain
+    - type: 0
+      targetId: slime
+      requiredCount: 2
+      label: Slimes slain
+    xp: 0
+    items: []
+    rewards: []
+  - stageName: Return to Sloana
+    objectives:
+    - type: 2
+      targetId: npc_sloana
+      requiredCount: 1
+      label: Return to Sloana
+    xp: 120
+    items: []
+    rewards: []
