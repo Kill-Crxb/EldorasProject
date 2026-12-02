@@ -26,6 +26,8 @@ using UnityEngine.Playables;
 // distance travelled, so the feet keep pace with the body at any speed. It fades in with speed, stays off while a
 // rooted move owns the body, and leaves the upper body to an action showing on Actions Upper (a block or cast on the
 // move). Off by default (gaitWeight 0): the clip locomotion stays until gait is signed off.
+// Crouched, it plays the crouch loops instead, the same way. With none baked it steps aside while crouched, and the
+// Animator's crouch locomotion (MovementState 4) shows.
 
 public class ProceduralPoseModule : MonoBehaviour, IBrainModule
 {
@@ -72,6 +74,19 @@ public class ProceduralPoseModule : MonoBehaviour, IBrainModule
 
     [Tooltip("At or above this speed (m/s) the gait is fully on.")]
     [Min(0.01f)] [SerializeField] private float gaitFullSpeed = 0.8f;
+
+    [Header("Crouch Gait")]
+    [Tooltip("Optional crouched walk loop, baked on the same model with the same sample count. Plays while crouched.")]
+    [SerializeField] private GaitCycle crouchCycle;
+
+    [Tooltip("Optional crouched jog loop, same rules. Blended in by speed above the crouch walk.")]
+    [SerializeField] private GaitCycle crouchJogCycle;
+
+    [Tooltip("Speed (m/s) the crouch walk cycle is matched to.")]
+    [Min(0f)] [SerializeField] private float crouchCycleSpeed = 1f;
+
+    [Tooltip("Speed (m/s) the crouch jog cycle is matched to.")]
+    [Min(0.01f)] [SerializeField] private float crouchJogCycleSpeed = 1.8f;
 
     [Header("Foot Planting")]
     [Tooltip("How strongly planted feet hold their ground point while the gait drives the legs. 0 = off.")]
@@ -210,6 +225,7 @@ public class ProceduralPoseModule : MonoBehaviour, IBrainModule
     private StatusSystem statuses;
     private EquipmentSystem equipment;
     private MovementSystem movement;
+    private StateMachineModule stateMachine;
     private FootIKSystem footIK;
     private HeadLookSystem headLook;
     private DamageSystem damage;
@@ -243,6 +259,7 @@ public class ProceduralPoseModule : MonoBehaviour, IBrainModule
     private int actionsLayer = -1;
     private int reactionsLayer = -1;
     private float strideMetres;
+    private int standingCycles;
     private float hipsScale = 1f;
     private float gaitPhase;
     private Vector3 lastVelocity;
@@ -277,12 +294,17 @@ public class ProceduralPoseModule : MonoBehaviour, IBrainModule
         set => gaitWeight = Mathf.Clamp01(value);
     }
 
+    // Read by ClothSnapHold so cloth bones hold on the same frames as the body.
+    public float SnapKeyCount => snapState.IsCreated ? snapState[2] : 0f;
+    public float SnapHoldWeight => masterWeight * snapWeight;
+
     public void Initialize(ControllerBrain controllerBrain)
     {
         brain = controllerBrain;
         statuses = brain.GetModule<StatusSystem>();
         equipment = brain.GetModule<EquipmentSystem>();
         movement = brain.Movement;
+        stateMachine = brain.GetModule<StateMachineModule>();
         footIK = brain.GetModule<FootIKSystem>();
         headLook = brain.GetModule<HeadLookSystem>();
         damage = brain.GetModule<DamageSystem>();
@@ -345,13 +367,18 @@ public class ProceduralPoseModule : MonoBehaviour, IBrainModule
         // A full-body action (a dash on Movement Actions, a standing attack, a hit reaction) overrides the gait and
         // its foot planting, as it overrode the clip locomotion.
         float fullBody = Mathf.Max(LayerWeight(movementActionsLayer), LayerWeight(actionsLayer), LayerWeight(reactionsLayer));
-        float moving = rooted ? 0f : ramp * (1f - fullBody);
+        // Standing loops sit first in the cycle list, crouch loops after them.
+        bool crouched = stateMachine != null && stateMachine.IsInPostureState(PostureState.Crouching);
+        bool crouchSet = crouched && cycles.Count > standingCycles;
+        float moving = rooted || (crouched && !crouchSet) ? 0f : ramp * (1f - fullBody);
         float weight = strideMetres > 0f ? masterWeight * gaitWeight * moving : 0f;
         float action = LayerWeight(actionsUpperLayer);
 
-        int from = 0;
-        while (from < cycleSpeeds.Count - 2 && speed > cycleSpeeds[from + 1]) from++;
-        int to = Mathf.Min(from + 1, cycleSpeeds.Count - 1);
+        int first = crouchSet ? standingCycles : 0;
+        int last = (crouchSet ? cycles.Count : standingCycles) - 1;
+        int from = first;
+        while (from < last - 1 && speed > cycleSpeeds[from + 1]) from++;
+        int to = Mathf.Min(from + 1, last);
         float blend = from == to ? 0f : Mathf.InverseLerp(cycleSpeeds[from], cycleSpeeds[to], speed);
 
         if (wasStill && ramp > 0f && cycles.Count > 0) gaitPhase = LeadPhase(cycles[from]);
@@ -672,6 +699,9 @@ public class ProceduralPoseModule : MonoBehaviour, IBrainModule
         if (ready) AddCycle(used, speeds, gaitCycle, walkCycleSpeed);
         if (ready && Matches(runCycle, animator)) AddCycle(used, speeds, runCycle, runCycleSpeed);
         if (ready && Matches(sprintCycle, animator)) AddCycle(used, speeds, sprintCycle, sprintCycleSpeed);
+        standingCycles = used.Count;
+        if (ready && Matches(crouchCycle, animator)) AddCycle(used, speeds, crouchCycle, crouchCycleSpeed);
+        if (ready && Matches(crouchJogCycle, animator)) AddCycle(used, speeds, crouchJogCycle, crouchJogCycleSpeed);
 
         var rotations = new List<Quaternion>();
         var hips = new List<Vector3>();
@@ -830,7 +860,7 @@ public class ProceduralPoseModule : MonoBehaviour, IBrainModule
         snapBones = new NativeArray<TransformStreamHandle>(BoneHandles(animator), Allocator.Persistent);
         snapRotation = new NativeArray<Quaternion>(snapBones.Length, Allocator.Persistent);
         snapHipsPosition = new NativeArray<Vector3>(1, Allocator.Persistent);
-        snapState = new NativeArray<float>(2, Allocator.Persistent);
+        snapState = new NativeArray<float>(3, Allocator.Persistent);
         snapControl = new NativeArray<float>(4, Allocator.Persistent);
         BuildPlanting(animator);
         BuildLook(animator);

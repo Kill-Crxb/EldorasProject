@@ -15,7 +15,7 @@ using UnityEngine.Animations;
 // The step clock runs at the Animator's speed, so a hit-stop (speed 0) holds. A forced key on the frame a freeze
 // starts or ends puts the impact pose on screen at once rather than up to a step late.
 // control: [0] step seconds, [1] weight, [2] Animator speed, [3] key now.
-// state: [0] time since the last key, [1] primed.
+// state: [0] time since the last key, [1] primed, [2] key count (read by ClothSnapHold).
 // bones: [0] is the hips; the rest are the other humanoid bones being held.
 
 [BurstCompile]
@@ -54,6 +54,7 @@ public struct SnapLayerJob : IAnimationJob
     {
         state[0] = state[0] >= step * 2f ? 0f : Mathf.Max(0f, state[0] - step);
         state[1] = 1f;
+        state[2] += 1f;
 
         heldHipsPosition[0] = bones[0].GetLocalPosition(stream);
         for (int i = 0; i < bones.Length; i++)

@@ -3338,6 +3338,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5721207779222839227}
   - component: {fileID: 6646399298581062872}
+  - component: {fileID: 7391046628515802217}
   m_Layer: 0
   m_Name: BreastCloth
   m_TagString: Untagged
@@ -3360,6 +3361,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 5618886393478783112}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7391046628515802217
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4617685544583809037}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 591d5fb6c0c54bdd9b153c845ab37847, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClothSnapHold
 --- !u!114 &6646399298581062872
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3407,7 +3420,7 @@ MonoBehaviour:
       distanceCullingFadeRatio: 0.2
       distanceCullingReferenceObject: {fileID: 0}
     normalAxis: 1
-    gravity: 5
+    gravity: 8
     gravityDirection:
       x: 0
       y: -1
@@ -3530,7 +3543,7 @@ MonoBehaviour:
     angleRestorationConstraint:
       useAngleRestoration: 1
       stiffness:
-        value: 0.4
+        value: 0.8
         useCurve: 0
         curve:
           serializedVersion: 2
@@ -3561,7 +3574,7 @@ MonoBehaviour:
     angleLimitConstraint:
       useAngleLimit: 1
       limitAngle:
-        value: 30
+        value: 15
         useCurve: 0
         curve:
           serializedVersion: 2
@@ -3587,7 +3600,7 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-      stiffness: 1
+      stiffness: 0.5
     motionConstraint:
       useMaxDistance: 0
       maxDistance:
@@ -3729,10 +3742,10 @@ MonoBehaviour:
       movingWind: 0
     springConstraint:
       useSpring: 1
-      springPower: 0.04
-      limitDistance: 0.025
-      normalLimitRatio: 0.4
-      springNoise: 0.15
+      springPower: 0.015
+      limitDistance: 0.05
+      normalLimitRatio: 0.3
+      springNoise: 0.05
   serializeData2:
     initData:
       initVersion: 2
