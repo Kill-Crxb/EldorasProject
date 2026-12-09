@@ -16,7 +16,7 @@ using UnityEngine.Playables;
 // the way Animation Rigging does. Parameters, cross-fades, AbilitySystem.HitStop, clip events, root motion and
 // OnAnimatorIK all stay with the controller. Master weight 0, or removing this module, leaves the pose untouched.
 //
-// Graph: posture → gait → head look → snap → foot planting → Animator. Each layer has its own weight under the master.
+// Graph: posture → gait → head look → wall reach → snap → foot planting → Animator. Each layer has its own weight under the master.
 //
 // Posture sources: the worn model's ModelPosture (base stance), statuses and equipped items listed in the
 // PostureBindings table. They stack and fade (PostureLayer). The graph follows brain.EntityAnimator, so a model
@@ -28,6 +28,9 @@ using UnityEngine.Playables;
 // move). Off by default (gaitWeight 0): the clip locomotion stays until gait is signed off.
 // Crouched, it plays the crouch loops instead, the same way. With none baked it steps aside while crouched, and the
 // Animator's crouch locomotion (MovementState 4) shows.
+//
+// Wall reach (WallReach): hands onto the lip of a mantle or a ledge hang, a foot and hand onto the wall of a wall jump, and a hand on a
+// side wall while airborne beside it. Before snap, so the contacts move in held poses with the body.
 
 public class ProceduralPoseModule : MonoBehaviour, IBrainModule
 {
@@ -194,6 +197,12 @@ public class ProceduralPoseModule : MonoBehaviour, IBrainModule
     [Tooltip("Hips bob at full load, as a factor of the cycle's own bob.")]
     [Range(1f, 2f)] [SerializeField] private float bobAtFullLoad = 1.4f;
 
+    [Header("Wall Reach")]
+    [Tooltip("Hands and feet on the ledges and walls the parkour moves touch. 0 = off.")]
+    [Range(0f, 1f)] [SerializeField] private float wallReachWeight = 1f;
+
+    [SerializeField] private WallReach wallReach = new WallReach();
+
     [Header("Snap")]
     [Range(0f, 1f)] [SerializeField] private float snapWeight = 1f;
 
@@ -215,6 +224,9 @@ public class ProceduralPoseModule : MonoBehaviour, IBrainModule
         HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot, HumanBodyBones.RightToes
     };
 
+    // Bones whose live (unheld) pose snap reports, for presentation that follows the clip under the hold.
+    private static readonly HumanBodyBones[] TrackedBones = { HumanBodyBones.RightHand, HumanBodyBones.LeftHand };
+
     private readonly PostureLayer posture = new PostureLayer();
     private readonly FootPlanter planter = new FootPlanter();
     private readonly List<GaitCycle> cycles = new List<GaitCycle>();
@@ -229,6 +241,8 @@ public class ProceduralPoseModule : MonoBehaviour, IBrainModule
     private FootIKSystem footIK;
     private HeadLookSystem headLook;
     private DamageSystem damage;
+    private ParkourAssistant parkour;
+    private ParkourLocomotionHandler locomotion;
     private NativeArray<TransformStreamHandle> lookBones;
     private NativeArray<float> lookControl;
     private readonly List<int> lookKinds = new List<int>();
@@ -254,6 +268,9 @@ public class ProceduralPoseModule : MonoBehaviour, IBrainModule
     private NativeArray<Vector3> snapHipsPosition;
     private NativeArray<float> snapState;
     private NativeArray<float> snapControl;
+    private NativeArray<TransformStreamHandle> trackedBones;
+    private NativeArray<Vector3> trackedPosition;
+    private NativeArray<Quaternion> trackedRotation;
     private int actionsUpperLayer = -1;
     private int movementActionsLayer = -1;
     private int actionsLayer = -1;
@@ -298,6 +315,24 @@ public class ProceduralPoseModule : MonoBehaviour, IBrainModule
     public float SnapKeyCount => snapState.IsCreated ? snapState[2] : 0f;
     public float SnapHoldWeight => masterWeight * snapWeight;
 
+    // Moves on every frame the snap job runs. Read by WeaponTrail: mirror NPCs never evaluate their graph.
+    public float SnapEvaluations => snapState.IsCreated ? snapState[3] : 0f;
+
+    // How far snap has pulled a tracked bone (a hand) from where the clip has it this frame, in world space:
+    // live position = held position + move, live rotation = turn * held rotation. Zero on a key frame.
+    public bool UnsnappedShift(HumanBodyBones bone, out Vector3 move, out Quaternion turn)
+    {
+        move = Vector3.zero;
+        turn = Quaternion.identity;
+        int i = TrackedIndex(bone);
+        if (i < 0 || !trackedBones.IsCreated || trackedBones.Length == 0) return false;
+
+        int held = TrackedBones.Length + i;
+        move = trackedPosition[i] - trackedPosition[held];
+        turn = trackedRotation[i] * Quaternion.Inverse(trackedRotation[held]);
+        return true;
+    }
+
     public void Initialize(ControllerBrain controllerBrain)
     {
         brain = controllerBrain;
@@ -308,8 +343,10 @@ public class ProceduralPoseModule : MonoBehaviour, IBrainModule
         footIK = brain.GetModule<FootIKSystem>();
         headLook = brain.GetModule<HeadLookSystem>();
         damage = brain.GetModule<DamageSystem>();
+        parkour = brain.GetModule<ParkourAssistant>();
         CharacterMotor motor = FeelReferences.FindMotor(brain);
         if (motor != null) planter.Ground = motor.CollisionLayers;
+        if (motor != null) wallReach.Walls = motor.CollisionLayers;
         Subscribe();
     }
 
@@ -326,6 +363,7 @@ public class ProceduralPoseModule : MonoBehaviour, IBrainModule
 
         WriteGait();
         WriteLook();
+        WriteWallReach();
 
         // Key on the frame a hit-stop starts or ends, so the freeze shows the impact pose, not one up to a step old.
         bool frozen = boundAnimator.speed <= 0f;
@@ -351,6 +389,7 @@ public class ProceduralPoseModule : MonoBehaviour, IBrainModule
     {
         MuteFootIK(false);
         if (headLook != null) headLook.ExternalSolver = false;
+        BindLocomotion(null);
         Unsubscribe();
         DestroyGraph();
         boundAnimator = null;
@@ -366,7 +405,7 @@ public class ProceduralPoseModule : MonoBehaviour, IBrainModule
         float ramp = Ramp(speed);
         // A full-body action (a dash on Movement Actions, a standing attack, a hit reaction) overrides the gait and
         // its foot planting, as it overrode the clip locomotion.
-        float fullBody = Mathf.Max(LayerWeight(movementActionsLayer), LayerWeight(actionsLayer), LayerWeight(reactionsLayer));
+        float fullBody = FullBodyAction();
         // Standing loops sit first in the cycle list, crouch loops after them.
         bool crouched = stateMachine != null && stateMachine.IsInPostureState(PostureState.Crouching);
         bool crouchSet = crouched && cycles.Count > standingCycles;
@@ -428,6 +467,11 @@ public class ProceduralPoseModule : MonoBehaviour, IBrainModule
     private float LayerWeight(int layer)
     {
         return layer >= 0 ? boundAnimator.GetLayerWeight(layer) : 0f;
+    }
+
+    private float FullBodyAction()
+    {
+        return Mathf.Max(LayerWeight(movementActionsLayer), LayerWeight(actionsLayer), LayerWeight(reactionsLayer));
     }
 
     // Gait fades in with speed: 0 at gaitStartSpeed, full at gaitFullSpeed.
@@ -510,6 +554,41 @@ public class ProceduralPoseModule : MonoBehaviour, IBrainModule
         flinchSpeed += (-omega * omega * flinch - 2f * flinchDamping * omega * flinchSpeed) * dt;
         flinch = Vector3.ClampMagnitude(flinch + flinchSpeed * dt, maxFlinch);
         return flinch;
+    }
+
+    // ── Wall reach ────────────────────────────────────────────────────────────
+
+    // The touch steps aside for any action on the body; mantle and kick come from movement and always show.
+    private void WriteWallReach()
+    {
+        var current = movement != null ? movement.Locomotion as ParkourLocomotionHandler : null;
+        if (current != locomotion) BindLocomotion(current);
+
+        float free = (1f - FullBodyAction()) * (1f - LayerWeight(actionsUpperLayer));
+        bool grounded = movement != null && movement.IsGrounded;
+        Vector3 velocity = movement != null ? movement.Velocity : Vector3.zero;
+        bool wallRunning = locomotion != null && locomotion.IsWallRunning;
+        bool runningUp = locomotion != null && locomotion.IsVerticalRunning;
+        Vector3 wallNormal = locomotion != null ? locomotion.WallRunNormal : Vector3.zero;
+        if (runningUp) wallNormal = locomotion.VerticalRunNormal;
+        wallReach.Tick(Time.deltaTime, masterWeight * wallReachWeight, free, grounded, velocity, parkour, wallRunning, runningUp,
+                       wallNormal);
+    }
+
+    // A control source can swap the locomotion handler, so its move events are re-bound when it changes.
+    private void BindLocomotion(ParkourLocomotionHandler handler)
+    {
+        if (locomotion != null) locomotion.OnMoveAction -= HandleMoveAction;
+        locomotion = handler;
+        if (locomotion != null) locomotion.OnMoveAction += HandleMoveAction;
+    }
+
+    private void HandleMoveAction(MoveAction action, Vector3 point, Vector3 normal)
+    {
+        if (action != MoveAction.Hang) wallReach.LetGo();
+        if (action == MoveAction.Hang) wallReach.Hang(point, normal);
+        if (action == MoveAction.Mantle && locomotion != null) wallReach.Mantle(point, normal, locomotion.MantleSeconds);
+        if (action == MoveAction.WallJump) wallReach.Kick(point, normal);
     }
 
     // ── Head look ─────────────────────────────────────────────────────────────
@@ -860,10 +939,14 @@ public class ProceduralPoseModule : MonoBehaviour, IBrainModule
         snapBones = new NativeArray<TransformStreamHandle>(BoneHandles(animator), Allocator.Persistent);
         snapRotation = new NativeArray<Quaternion>(snapBones.Length, Allocator.Persistent);
         snapHipsPosition = new NativeArray<Vector3>(1, Allocator.Persistent);
-        snapState = new NativeArray<float>(3, Allocator.Persistent);
+        snapState = new NativeArray<float>(4, Allocator.Persistent);
         snapControl = new NativeArray<float>(4, Allocator.Persistent);
+        trackedBones = new NativeArray<TransformStreamHandle>(TrackedHandles(animator), Allocator.Persistent);
+        trackedPosition = new NativeArray<Vector3>(TrackedBones.Length * 2, Allocator.Persistent);
+        trackedRotation = new NativeArray<Quaternion>(TrackedBones.Length * 2, Allocator.Persistent);
         BuildPlanting(animator);
         BuildLook(animator);
+        wallReach.Bind(animator);
 
         graph = PlayableGraph.Create($"{animator.name}.ProceduralPose");
         graph.SetTimeUpdateMode(DirectorUpdateMode.GameTime);
@@ -877,7 +960,8 @@ public class ProceduralPoseModule : MonoBehaviour, IBrainModule
         var snapJob = new SnapLayerJob
         {
             bones = snapBones, control = snapControl, heldRotation = snapRotation,
-            heldHipsPosition = snapHipsPosition, state = snapState
+            heldHipsPosition = snapHipsPosition, state = snapState,
+            tracked = trackedBones, trackedPosition = trackedPosition, trackedRotation = trackedRotation
         };
 
         var plantJob = new FootPlantJob { legs = plantLegs, control = plantControl, state = plantState };
@@ -886,12 +970,15 @@ public class ProceduralPoseModule : MonoBehaviour, IBrainModule
         var gaitPlayable = AnimationScriptPlayable.Create(graph, gaitJob, 1);
         var lookJob = new LookLayerJob { bones = lookBones, control = lookControl };
         var lookPlayable = AnimationScriptPlayable.Create(graph, lookJob, 1);
+        var reachPlayable = AnimationScriptPlayable.Create(graph, wallReach.Job(), 1);
         var snapPlayable = AnimationScriptPlayable.Create(graph, snapJob, 1);
         var plantPlayable = AnimationScriptPlayable.Create(graph, plantJob, 1);
         graph.Connect(posturePlayable, 0, gaitPlayable, 0);
         graph.Connect(gaitPlayable, 0, lookPlayable, 0);
-        graph.Connect(lookPlayable, 0, snapPlayable, 0);
+        graph.Connect(lookPlayable, 0, reachPlayable, 0);
+        graph.Connect(reachPlayable, 0, snapPlayable, 0);
         lookPlayable.SetInputWeight(0, 1f);
+        reachPlayable.SetInputWeight(0, 1f);
         graph.Connect(snapPlayable, 0, plantPlayable, 0);
         gaitPlayable.SetInputWeight(0, 1f);
         snapPlayable.SetInputWeight(0, 1f);
@@ -954,6 +1041,28 @@ public class ProceduralPoseModule : MonoBehaviour, IBrainModule
         return handles.ToArray();
     }
 
+    // All or none, so a tracked bone's index is its place in TrackedBones.
+    private static TransformStreamHandle[] TrackedHandles(Animator animator)
+    {
+        var handles = new TransformStreamHandle[TrackedBones.Length];
+        for (int i = 0; i < TrackedBones.Length; i++)
+        {
+            Transform t = animator.GetBoneTransform(TrackedBones[i]);
+            if (t == null) return new TransformStreamHandle[0];
+            handles[i] = animator.BindStreamTransform(t);
+        }
+
+        return handles;
+    }
+
+    private static int TrackedIndex(HumanBodyBones bone)
+    {
+        for (int i = 0; i < TrackedBones.Length; i++)
+            if (TrackedBones[i] == bone) return i;
+
+        return -1;
+    }
+
     private void DestroyGraph()
     {
         if (graph.IsValid()) graph.Destroy();
@@ -974,7 +1083,11 @@ public class ProceduralPoseModule : MonoBehaviour, IBrainModule
         if (snapHipsPosition.IsCreated) snapHipsPosition.Dispose();
         if (snapState.IsCreated) snapState.Dispose();
         if (snapControl.IsCreated) snapControl.Dispose();
+        if (trackedBones.IsCreated) trackedBones.Dispose();
+        if (trackedPosition.IsCreated) trackedPosition.Dispose();
+        if (trackedRotation.IsCreated) trackedRotation.Dispose();
         if (lookBones.IsCreated) lookBones.Dispose();
         if (lookControl.IsCreated) lookControl.Dispose();
+        wallReach.Dispose();
     }
 }

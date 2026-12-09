@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 127180e868c11384e889ef675e54fd13, type: 3}
   m_Name: MovementProfile
   m_EditorClassIdentifier: Assembly-CSharp::MovementProfile
-  walkSpeed: 2
-  runSpeed: 5
-  sprintSpeed: 9
+  walkSpeed: 1.7
+  runSpeed: 4.25
+  sprintSpeed: 7.65
   startInWalkMode: 0
   groundAccel: 6
   airAccel: 8
@@ -22,7 +22,7 @@ MonoBehaviour:
   maxHorizontalSpeed: 22
   maxRiseSpeed: 18
   rootMotionContactGap: 0.3
-  groundFriction: 5
+  groundFriction: 4
   momentumFriction: 1.2
   stopSpeed: 1.5
   landingFrictionGrace: 0.08
@@ -38,7 +38,8 @@ MonoBehaviour:
   airJumpSpeed: 7
   airJumpRefillOnWallJump: 0
   airJumpRefillOnMantle: 0
-  wallJumps: 3
+  wallJumps: 1
+  wallJumpSkillOffset: 0.7
   wallJumpRefillOnAirJump: 0
   wallJumpRefillOnMantle: 0
   wallJumpUpSpeed: 7
@@ -53,11 +54,89 @@ MonoBehaviour:
   mantleRefillOnAirJump: 0
   mantleMinHeight: 0.9
   mantleMaxHeight: 2
-  mantleClearance: 0.35
-  mantleForwardSpeed: 4
-  mantleMaxUpSpeed: 12
+  mantleBaseSeconds: 0.25
+  mantleSecondsPerMetre: 0.15
+  mantleRiseCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 1.5
+      outSlope: 1.5
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.55
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  mantleOverCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.45
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  mantleStandInset: 0.3
+  mantleMaxSpeed: 12
   mantleCooldown: 0.3
-  crouchSpeed: 1.8
+  hangEnabled: 1
+  hangDrop: 1.7
+  hangMinHeight: 1.5
+  hangMaxHeight: 1.9
+  hangWallGap: 0.05
+  hangCatchFrequency: 2.5
+  hangCatchDamping: 0.85
+  hangOvershoot: 0.2
+  ledgeTurnDegreesPerSecond: 360
+  hangIntent: 0.3
+  hangRegrabDelay: 0.4
+  crouchSpeed: 1.55
   crouchHeight: 1
   crouchResizeSpeed: 6
   cameraTurnDegreesPerSecond: 1440
@@ -72,3 +151,28 @@ MonoBehaviour:
   airStrafeSpeed: 3
   airStrafeAccel: 12
   airStrafeReturn: 6
+  skillPerDexterity: 0.1
+  adhesionSkillBonus: 0.6
+  skillLossPerLoad: 0.04
+  minSkill: 0.25
+  runBuildSeconds: 1.2
+  runBuildFloor: 0.6
+  runBuildAngle: 30
+  runBleedAngle: 45
+  runChargeDropSeconds: 0.2
+  wallRunEnabled: 1
+  wallRunArcSlow: 0.55
+  wallRunArcMin: 0.15
+  wallRunArcMax: 1.4
+  wallRunEnterSpeed: 4.5
+  wallRunMinHeight: 0.6
+  wallRunEntryAngle: 50
+  wallRunKeepAngle: 45
+  wallRunMaxFallSpeed: 8
+  wallRunLeash: 0.25
+  wallRunDeadzone: 30
+  wallRunEndDrop: 0.3
+  wallRunPeelSpeed: 0.5
+  wallRunRegrabDelay: 0.4
+  wallRunLean: 18
+  wallRunLeanDegreesPerSecond: 120

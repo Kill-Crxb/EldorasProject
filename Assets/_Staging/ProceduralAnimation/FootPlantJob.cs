@@ -136,25 +136,8 @@ public struct FootPlantJob : IAnimationJob
         TransformStreamHandle foot = legs[upperIndex + 2];
 
         Quaternion footRotation = foot.GetRotation(stream);
-        Vector3 target = Target(stream, upperIndex + 2, o);
-
-        Vector3 a = upper.GetPosition(stream);
-        Vector3 b = lower.GetPosition(stream);
-        Vector3 c = foot.GetPosition(stream);
-        Vector3 t = Vector3.Lerp(c, target, weight);
-
-        float ab = (b - a).magnitude;
-        float bc = (c - b).magnitude;
-        float at = Mathf.Min((t - a).magnitude, (ab + bc) * 0.999f);
-
-        Vector3 axis = Vector3.Cross(b - a, c - b);
-        if (axis.sqrMagnitude < 1e-8f) axis = upper.GetRotation(stream) * Vector3.right;
-
-        float bend = Triangle((c - a).magnitude, ab, bc) - Triangle(at, ab, bc);
-        lower.SetRotation(stream, PoseMath.AxisAngle(axis.normalized, bend) * lower.GetRotation(stream));
-
-        c = foot.GetPosition(stream);
-        upper.SetRotation(stream, PoseMath.FromTo(c - a, t - a) * upper.GetRotation(stream));
+        Vector3 t = Vector3.Lerp(foot.GetPosition(stream), Target(stream, upperIndex + 2, o), weight);
+        PoseMath.TwoBone(stream, upper, lower, foot, t, upper.GetRotation(stream) * Vector3.right);
         foot.SetRotation(stream, PoseMath.Nlerp(footRotation, Tilt(o) * footRotation, weight));
     }
 
@@ -177,12 +160,5 @@ public struct FootPlantJob : IAnimationJob
     private Quaternion Tilt(int o)
     {
         return new Quaternion(control[o + 4], control[o + 5], control[o + 6], control[o + 7]);
-    }
-
-    // The angle at the knee for a hip-to-foot distance, from the two leg lengths.
-    private static float Triangle(float opposite, float side1, float side2)
-    {
-        float cos = (side1 * side1 + side2 * side2 - opposite * opposite) / (2f * side1 * side2);
-        return Mathf.Acos(Mathf.Clamp(cos, -1f, 1f));
     }
 }
