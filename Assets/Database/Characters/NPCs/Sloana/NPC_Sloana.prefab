@@ -178,6 +178,14 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 1744885828293244499, guid: dc71cdd5d88c18b46a75a83e2e707e21, type: 3}
+      propertyPath: isInteractable
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1744885828293244499, guid: dc71cdd5d88c18b46a75a83e2e707e21, type: 3}
+      propertyPath: interactionAction
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1744885828293244499, guid: dc71cdd5d88c18b46a75a83e2e707e21, type: 3}
       propertyPath: canInteractMultipleTimes
       value: 1
       objectReference: {fileID: 0}

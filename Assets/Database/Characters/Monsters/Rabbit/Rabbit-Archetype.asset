@@ -19,30 +19,25 @@ MonoBehaviour:
   importance: 0
   baseStatOverrides:
   - statId: core.mind
-    baseValue: 10
+    baseValue: 1
   - statId: core.body
-    baseValue: 10
+    baseValue: 2
   - statId: core.spirit
-    baseValue: 10
+    baseValue: 8
   - statId: core.resilience
-    baseValue: 10
+    baseValue: 6
   - statId: core.endurance
-    baseValue: 10
+    baseValue: 1
   - statId: core.insight
-    baseValue: 10
+    baseValue: 2
   - statId: character.max_health
-    baseValue: 20
+    baseValue: 1
+  statPackage: {fileID: 0}
   baseLevel: 1
   mainHandWeaponId: 
   offHandWeaponId: 
+  gear: []
   abilities: []
-  loadoutConfig:
-    basicAttackSlot: {fileID: 0}
-    qSlot: {fileID: 0}
-    zSlot: {fileID: 0}
-    xSlot: {fileID: 0}
-    cSlot: {fileID: 0}
-    vSlot: {fileID: 0}
   combatBehaviorClassName: 
   aiSystemType: 2
   goapGoals:
@@ -69,6 +64,7 @@ MonoBehaviour:
   modelPool:
   - rabbit_lv1
   randomizeModel: 0
+  looks: []
   useGenericName: 0
   genericName: 
   namePrefix: []

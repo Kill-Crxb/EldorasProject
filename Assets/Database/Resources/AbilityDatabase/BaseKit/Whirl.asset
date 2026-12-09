@@ -15,11 +15,17 @@ MonoBehaviour:
   effectCue: 1
   waitForAnimUnlock: 1
   maxDuration: 2
+  invulnSeconds: 0
+  armorSeconds: 0
   castWhileMoving: 0
   useRootMotion: 1
+  rootMotionScale: 1
   animationTrigger: Whirlwind
+  directionalTrigger: 0
   castEffectPrefab: {fileID: 0}
   hitEffectPrefab: {fileID: 0}
+  useSound: {fileID: 0}
+  hitSound: {fileID: 0}
   projectileData: {fileID: 0}
   requiredFactsAny: []
   requiredFactsAll: []
@@ -44,18 +50,18 @@ MonoBehaviour:
   parryFrames: 0
   speedClass: 2
   frames:
-    startup: 0
-    active: 0
-    recovery: 0
+    startup: 10
+    active: 1
+    recovery: 31
     cancelFrom: 0
     cancelTo: 0
     iframeFrom: 0
     iframeTo: 0
     armorFrom: 0
     armorTo: 0
-    tell: 0
-  bakedClip: {fileID: 0}
-  bakedState: 0
+    tell: 2
+  bakedClip: {fileID: 7400000, guid: 8d78e27af7621634d896598a60e4d76c, type: 2}
+  bakedState: 1659715030
   bakedLayer: 3
   bakedFade: 0
   bakedStartTime: 0
@@ -70,6 +76,20 @@ MonoBehaviour:
     feel: 2
     bypass: 0
   routes: []
+  strikes:
+  - reachBonus: 0
+    arc: 360
+    heightMin: 0
+    heightMax: 2
+    lineOfSight: 1
+    sweep: 0
+  hitProcs: []
+  sequencePrerequisites: []
+  resourceThresholds: []
+  buffTransforms: []
+  targetConditions: []
+  chargeAbility: {fileID: 0}
+  chargeThreshold: 0.8
   abilityId: whirl
   abilityName: Whirl
   description: A full circle that hits everyone around you. Base kit.
@@ -92,23 +112,7 @@ MonoBehaviour:
     finalDamageMultiplier: 1
     requiredCasterFacts: []
     requiredTargetFacts: []
-  damageOverTimeEffects: []
   healEffects: []
-  healOverTimeEffects: []
   knockbackEffects: []
   movementEffects: []
   statusEffects: []
-  hitProcs: []
-  sequencePrerequisites: []
-  resourceThresholds: []
-  buffTransforms: []
-  targetConditions: []
-  chargeAbility: {fileID: 0}
-  chargeThreshold: 0.8
-  strikes:
-  - reachBonus: 0
-    arc: 360
-    heightMin: 0
-    heightMax: 2
-    lineOfSight: 1
-    sweep: 0

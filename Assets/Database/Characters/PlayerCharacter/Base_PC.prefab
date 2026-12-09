@@ -109,6 +109,7 @@ GameObject:
   - component: {fileID: 8623906753414368579}
   - component: {fileID: 9196161261799337341}
   - component: {fileID: 5392573869111801634}
+  - component: {fileID: 4986700288562048986}
   m_Layer: 8
   m_Name: Camera_System
   m_TagString: Untagged
@@ -187,6 +188,7 @@ MonoBehaviour:
   fovEffectScale: 1
   verticalFollowDamping: 15
   verticalSnapDistance: 1
+  hangFollowDamping: 5
   orbitYawOffset: 0
   shoulderSwapEnabled: 1
   homeShoulderSide: 1
@@ -253,6 +255,32 @@ MonoBehaviour:
     m_Bits: 4294967295
   scanInterval: 0.1
   trackingCone: 60
+--- !u!114 &4986700288562048986
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 161205504405089135}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a0b3bea96e666c0a5a7986623ae6e3ec, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OccluderCutout
+  target: {fileID: 505027778239189661}
+  viewCamera: {fileID: 5242127425537521219}
+  targetHeight: 1
+  halfWidth: 0.8
+  halfHeight: 1.2
+  margin: 0.8
+  edgeSoftness: 0.6
+  dotSize: 6
+  requireBlock: 0
+  blockLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  castRadius: 0.3
+  fadeSeconds: 0.2
 --- !u!1 &251548406554361858
 GameObject:
   m_ObjectHideFlags: 0
@@ -2519,10 +2547,10 @@ MonoBehaviour:
   locomotionHandler: {fileID: 9019367723485862209}
   moveEnterSpeed: 1
   moveExitSpeed: 0.5
-  runEnterSpeed: 4.5
-  runExitSpeed: 3.6
-  sprintEnterSpeed: 7.5
-  sprintExitSpeed: 6.6
+  runEnterSpeed: 3.8
+  runExitSpeed: 3.05
+  sprintEnterSpeed: 6.4
+  sprintExitSpeed: 5.6
   blendAttack: 4
   blendRelease: 2
   showDebugInfo: 0
@@ -2785,7 +2813,7 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 0.2
+  m_Radius: 0.26
   m_Height: 1.65
   m_Direction: 1
   m_Center: {x: 0, y: 0.845, z: 0}
@@ -3359,9 +3387,9 @@ MonoBehaviour:
   gaitCycle: {fileID: 11400000, guid: 545c59483b2484c76959901b590c4260, type: 2}
   runCycle: {fileID: 11400000, guid: bb2eeaea9f8e5e730b260c975f2c0f72, type: 2}
   sprintCycle: {fileID: 0}
-  walkCycleSpeed: 2.5
-  runCycleSpeed: 5
-  sprintCycleSpeed: 9
+  walkCycleSpeed: 2.1
+  runCycleSpeed: 4.25
+  sprintCycleSpeed: 7.65
   strideStretch: 0.4
   maxStrideStretch: 1.4
   gaitStartSpeed: 0.2
@@ -3402,6 +3430,40 @@ MonoBehaviour:
   load: 0
   strideAtFullLoad: 0.85
   bobAtFullLoad: 1.4
+  wallReachWeight: 1
+  wallReach:
+    reachSeconds: 0.06
+    releaseSeconds: 0.12
+    palmGap: 0.03
+    soleHeight: 0.08
+    mantleHandsUntil: 0.8
+    mantleBraceUntil: 0.35
+    mantleStepAt: 0.35
+    mantleStepInset: 0.2
+    mantleLean: 30
+    handSpread: 0.2
+    handInset: 0
+    elbowHint: {x: 1, y: -0.6, z: -0.4}
+    kneeHint: {x: 0.5, y: 0.3, z: 1}
+    releaseStretch: 1.1
+    braceHeight: 0.3
+    braceSearch: 0.3
+    braceSteps: 3
+    braceSeconds: 0.2
+    braceReach: 0.7
+    kickHoldSeconds: 0.1
+    kickFootRaise: 0.3
+    touchReach: 0.9
+    touchLead: 0.15
+    airArms: 1
+    riseHand: {x: 0.12, y: -0.25, z: 0.3}
+    fallHand: {x: 0.42, y: 0.05, z: 0.08}
+    riseSpeed: 4
+    fallSpeed: -4
+    armSpringFrequency: 3
+    armSpringDamping: 0.5
+    airFadeSeconds: 0.12
+    landFadeSeconds: 0.15
   snapWeight: 1
   snapFramesPerSecond: 12
   snapLegs: 1
@@ -3821,7 +3883,7 @@ MonoBehaviour:
   isEnabled: 1
   weaponSlotId: mainwep
   defaultProfile: {fileID: 11400000, guid: 8481086917b5443dbab83ca11974fa9e, type: 2}
-  pivotBone: 14
+  handBone: 18
 --- !u!1 &7245617748383407543
 GameObject:
   m_ObjectHideFlags: 0
@@ -4132,16 +4194,14 @@ MonoBehaviour:
   speedAtMaxVolume: 8
   minVolume: 0.15
   maxVolume: 0.25
-  pitchJitter: 0.06
+  pitchJitter: 0.08
   defaultClips:
-  - {fileID: 8300000, guid: 9a737171e4ded6e798333490227e390f, type: 3}
-  - {fileID: 8300000, guid: 6ec279e57edb18f45a41a4f59524f803, type: 3}
-  - {fileID: 8300000, guid: 2b8a897d32954b59c8e925a955a9580d, type: 3}
-  - {fileID: 8300000, guid: fc56a42c4e14005f6b50aabf46f71070, type: 3}
-  - {fileID: 8300000, guid: 65604f69d0a7c016fa2462ac09ef0d6c, type: 3}
-  - {fileID: 8300000, guid: aa69020f1b64ef2fbb3573a0398025b4, type: 3}
-  - {fileID: 8300000, guid: 592533fbc0048ffb38276ef0cb5fb24d, type: 3}
-  - {fileID: 8300000, guid: 652b9a1ff447c2c83ab7460b64ef96b3, type: 3}
+  - {fileID: 8300000, guid: 32644ae541934f8c8e3f3fffa4ac210d, type: 3}
+  - {fileID: 8300000, guid: d74da627848046b294d6252d5f551489, type: 3}
+  - {fileID: 8300000, guid: bcf1f14f6f0f431ea123e59f67bed327, type: 3}
+  - {fileID: 8300000, guid: 9576fdd31ce642aeaaf9fb70dc13f915, type: 3}
+  - {fileID: 8300000, guid: cb34df15445c4701923891c19f3984da, type: 3}
+  - {fileID: 8300000, guid: 7b563dc58cda4619940514b63d2a583b, type: 3}
   surfaces: []
   onStep:
     m_PersistentCalls:
@@ -4972,7 +5032,7 @@ MonoBehaviour:
   probeLedge: 1
   ledgeSamples: 5
   ledgeLowest: 0.6
-  ledgeHighest: 2.2
+  ledgeHighest: 2.5
   ledgeForward: 0.45
   ledgeProbeRadius: 0.1
   ledgeClearance: 0.6

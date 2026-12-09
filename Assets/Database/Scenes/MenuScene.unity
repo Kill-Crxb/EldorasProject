@@ -18875,7 +18875,7 @@ PrefabInstance:
       objectReference: {fileID: 1794116595}
     - target: {fileID: 6699309895209492802, guid: e8557bd1a7dc83c30ad95d56e1345546, type: 3}
       propertyPath: maxPerStat
-      value: 6
+      value: 7
       objectReference: {fileID: 0}
     - target: {fileID: 6699309895209492802, guid: e8557bd1a7dc83c30ad95d56e1345546, type: 3}
       propertyPath: pointsText

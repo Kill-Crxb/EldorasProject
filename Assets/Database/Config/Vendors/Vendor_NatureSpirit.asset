@@ -36,3 +36,5 @@ MonoBehaviour:
     restocks: 1
   - item: {fileID: 11400000, guid: bf28030c3f30cd49d95a7ffd40ea2515, type: 2}
     restocks: 1
+  - item: {fileID: 11400000, guid: edb02d17c35ade93790f825b7a9bf03d, type: 2}
+    restocks: 1
