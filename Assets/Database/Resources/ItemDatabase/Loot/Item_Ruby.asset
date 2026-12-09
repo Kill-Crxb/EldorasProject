@@ -31,10 +31,13 @@ MonoBehaviour:
   facts: []
   rewards: []
   rarity: 0
-  maxStackSize: 10
+  maxStackSize: 1
   tags:
   - gem
   baseValue: 100
   dropsOnDeath: 1
   isTradeable: 1
   isDestructible: 1
+  provenance: 0
+  maxInWorld: 0
+  transferRule: 0
