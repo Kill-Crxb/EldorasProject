@@ -12,10 +12,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 00e882ba66eaf3aa1b0190eac451c4c8, type: 3}
   m_Name: StealthProfile_Default
   m_EditorClassIdentifier: Assembly-CSharp::StealthProfile
-  standingScore: 0
-  crouchStillScore: 0.8
-  crouchMovingScore: 0.5
+  standingStealth: 0
+  crouchStillStealth: 6
+  crouchMovingStealth: 3
   movingSpeed: 1.8
+  stealthStat: cmb.cunning
+  stealthPerPoint: 1
+  loadStat: equip.load
+  loadPerStep: 3
+  perceptionStat: def.preparation
+  span: 8
+  unseenAt: 6
   riseSeconds: 0.6
   fallSeconds: 0.15
-  fadeAtFullStealth: 0.35
+  selfFadeFloor: 0.35
+  otherFadeFloor: 0.15
+  selfChameleon: 0.5
+  otherChameleon: 1

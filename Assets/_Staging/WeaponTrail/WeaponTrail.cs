@@ -7,11 +7,12 @@ using CrabSystem;
 // Each frame the weapon's VFX_Base and VFX_Tip points are sampled, newest first, and a strip mesh is built
 // through them. Samples age in move frames and stop ageing during hit-stop, so the trail freezes with the clip.
 //
-// Samples are stored relative to a pivot (the shoulder) and the gaps between them are filled as arcs around
-// it: direction slerped, distance lerped. Procedural snap holds the pose for several frames and then jumps,
-// so a swing arrives as a few far-apart samples; joining those with straight lines, or a spline through so
-// few points, draws chords across what was really a rotation. The fill is spaced by angle, so a wide sweep
-// gets more points than a short one.
+// Snap holds the body, hand and blade included, for several frames and then jumps, so the blade on screen only
+// visits a few points of a swing. The trail is sampled from the clip's live hand instead (ProceduralPoseModule
+// reports how far snap has pulled the hand from it), so it follows the real path every frame with nothing guessed.
+// Samples taken since the last snap key are not drawn yet: the ribbon ends on the blade you see rather than running
+// ahead of it, and catches up with the true path at each key. Gaps between samples are smoothed with Catmull-Rom.
+// A character without snap running (no module, mirror NPCs) samples its blade as it is.
 //
 // Everything is kept in the entity root's space and drawn with the root's matrix, so the trail travels with
 // the body: a root-motion lunge carries the arc forward instead of leaving it behind in the world, where it
@@ -32,9 +33,8 @@ public class WeaponTrail : MonoBehaviour, IBrainModule
 
     private struct Sample
     {
-        public Vector3 pivot;
-        public Vector3 baseOffset;
-        public Vector3 tipOffset;
+        public Vector3 basePosition;
+        public Vector3 tipPosition;
         public float age;
     }
 
@@ -43,8 +43,8 @@ public class WeaponTrail : MonoBehaviour, IBrainModule
     [IdRef(IdKind.EquipmentSlot)] [SerializeField] private string weaponSlotId = "mainwep";
     [Tooltip("Used when the weapon's WeaponPoints names no profile.")]
     [SerializeField] private WeaponTrailProfile defaultProfile;
-    [Tooltip("Humanoid bone the gaps between samples arc around. A non-humanoid wielder arcs around VFX_Base.")]
-    [SerializeField] private HumanBodyBones pivotBone = HumanBodyBones.RightUpperArm;
+    [Tooltip("Hand holding the weapon. The trail follows the clip's motion of this bone under snap's held pose.")]
+    [SerializeField] private HumanBodyBones handBone = HumanBodyBones.RightHand;
 
     public bool IsEnabled
     {
@@ -55,18 +55,24 @@ public class WeaponTrail : MonoBehaviour, IBrainModule
     private ControllerBrain brain;
     private AbilitySystem abilities;
     private ModelModule model;
+    private ProceduralPoseModule pose;
 
     private Transform weapon;
     private Transform basePoint;
     private Transform tipPoint;
-    private Transform pivot;
+    private Transform hand;
     private Transform space;
     private WeaponTrailProfile profile;
 
     private Sample[] samples = new Sample[0];
     private int count;
+    private int hidden;
     private Vector3 lastTip;
     private bool hasLastTip;
+    private float lastEvaluations = -1f;
+    private float lastKeys = -1f;
+    private Vector3 snapMove;
+    private Quaternion snapTurn = Quaternion.identity;
 
     private Mesh mesh;
     private Vector3[] vertices;
@@ -87,6 +93,7 @@ public class WeaponTrail : MonoBehaviour, IBrainModule
     {
         abilities = brain.Abilities;
         model = brain.Model;
+        pose = brain.GetModule<ProceduralPoseModule>();
         space = brain.EntityRoot != null ? brain.EntityRoot : transform;
         if (abilities != null && model != null) return;
 
@@ -110,20 +117,25 @@ public class WeaponTrail : MonoBehaviour, IBrainModule
         Resolve();
     }
 
-    // Sampling waits for LateUpdate: the Animator and the rig constraints have posed the blade by then.
+    // Sampling waits for LateUpdate: the Animator, snap and the rig constraints have posed the blade by then.
     private void LateUpdate()
     {
         if (!isEnabled || tipPoint == null) return;
 
+        // Snap is read every frame, hit-stop included: the key it forces when a freeze starts shows the impact pose.
+        bool keyed = ReadSnap();
+        if (keyed) hidden = 0;
+
         float frames = abilities.IsHitStopped ? 0f : Time.deltaTime * FramesPerSecond;
         Age(frames);
-        if (frames > 0f) Emit();
+        if (frames > 0f) Emit(keyed);
         Draw();
     }
 
     private void Resolve()
     {
         count = 0;
+        hidden = 0;
         hasLastTip = false;
         basePoint = null;
         tipPoint = null;
@@ -141,15 +153,14 @@ public class WeaponTrail : MonoBehaviour, IBrainModule
         basePoint = points.vfxBase;
         tipPoint = points.vfxTip;
         Animator animator = brain.EntityAnimator;
-        Transform bone = animator != null && animator.isHuman ? animator.GetBoneTransform(pivotBone) : null;
-        pivot = bone != null ? bone : basePoint;
+        hand = animator != null && animator.isHuman ? animator.GetBoneTransform(handBone) : null;
         Allocate();
         ApplyLook();
     }
 
     private void Allocate()
     {
-        int points = (profile.maxSamples - 1) * profile.maxPointsPerGap + 1;
+        int points = (profile.maxSamples - 1) * profile.pointsPerGap + 1;
         if (samples.Length != profile.maxSamples) samples = new Sample[profile.maxSamples];
         if (vertices != null && vertices.Length == points * 2) return;
 
@@ -191,11 +202,12 @@ public class WeaponTrail : MonoBehaviour, IBrainModule
     {
         for (int i = 0; i < count; i++) samples[i].age += frames;
         while (count > 0 && samples[count - 1].age >= profile.lifetimeFrames) count--;
+        hidden = Mathf.Min(hidden, count);
     }
 
-    private void Emit()
+    private void Emit(bool keyed)
     {
-        Vector3 tip = space.InverseTransformPoint(tipPoint.position);
+        Vector3 tip = Unsnap(tipPoint.position);
         float speed = hasLastTip ? (tip - lastTip).magnitude / Time.deltaTime : 0f;
         lastTip = tip;
         hasLastTip = true;
@@ -203,7 +215,35 @@ public class WeaponTrail : MonoBehaviour, IBrainModule
         if (speed < profile.minTipSpeed) return;
         if (!InStrikeWindow()) return;
 
-        Push(tip);
+        Push(Unsnap(basePoint.position), tip);
+        if (!keyed) hidden = Mathf.Min(hidden + 1, count);
+    }
+
+    // True when the blade on screen is where the clip has it this frame: a snap key, or no snap running.
+    private bool ReadSnap()
+    {
+        snapMove = Vector3.zero;
+        snapTurn = Quaternion.identity;
+        if (pose == null || hand == null) return true;
+
+        float evaluations = pose.SnapEvaluations;
+        if (evaluations == lastEvaluations) return true;
+        lastEvaluations = evaluations;
+
+        float keys = pose.SnapKeyCount;
+        bool keyed = keys != lastKeys;
+        lastKeys = keys;
+        pose.UnsnappedShift(handBone, out snapMove, out snapTurn);
+        return keyed;
+    }
+
+    // Moves a point on the held blade to where the clip's live hand would carry it, in root space.
+    private Vector3 Unsnap(Vector3 point)
+    {
+        if (hand == null) return space.InverseTransformPoint(point);
+
+        Vector3 live = hand.position + snapMove + snapTurn * (point - hand.position);
+        return space.InverseTransformPoint(live);
     }
 
     // Lead frames before the first Strike to lag frames after the last, in the move's baked frames.
@@ -225,22 +265,20 @@ public class WeaponTrail : MonoBehaviour, IBrainModule
         return frame >= from && frame <= to;
     }
 
-    private void Push(Vector3 tip)
+    private void Push(Vector3 basePosition, Vector3 tip)
     {
         int last = Mathf.Min(count, samples.Length - 1);
         for (int i = last; i > 0; i--) samples[i] = samples[i - 1];
 
-        Vector3 centre = space.InverseTransformPoint(pivot.position);
-        Vector3 basePosition = space.InverseTransformPoint(basePoint.position);
-        samples[0] = new Sample { pivot = centre, baseOffset = basePosition - centre, tipOffset = tip - centre, age = 0f };
+        samples[0] = new Sample { basePosition = basePosition, tipPosition = tip, age = 0f };
         count = Mathf.Min(count + 1, samples.Length);
     }
 
     private void Draw()
     {
-        if (count < 2) return;
-
         int points = BuildStrip();
+        if (points < 2) return;
+
         mesh.Clear();
         mesh.SetVertices(vertices, 0, points * 2);
         mesh.SetUVs(0, uvs, 0, points * 2);
@@ -248,36 +286,48 @@ public class WeaponTrail : MonoBehaviour, IBrainModule
         Graphics.RenderMesh(renderParams, mesh, 0, space.localToWorldMatrix);
     }
 
+    // Draws the samples from the last snap key back to the oldest.
     private int BuildStrip()
     {
+        int first = hidden;
+        int last = count - 1;
+        if (last - first < 1) return 0;
+
         int written = 0;
+        for (int i = first; i < last; i++) written = WriteGap(written, i, first, last);
 
-        for (int i = 0; i < count - 1; i++)
-        {
-            int steps = ArcSteps(samples[i], samples[i + 1]);
-            for (int s = 0; s < steps; s++) WritePoint(written++, samples[i], samples[i + 1], s / (float)steps);
-        }
-
-        WritePoint(written++, samples[count - 1], samples[count - 1], 0f);
-        return written;
+        WritePoint(written, last - 1, 1f, first, last);
+        return written + 1;
     }
 
-    private int ArcSteps(Sample from, Sample to)
+    private int WriteGap(int written, int i, int first, int last)
     {
-        float degrees = Vector3.Angle(from.tipOffset, to.tipOffset);
-        return Mathf.Clamp(Mathf.CeilToInt(degrees / profile.degreesPerPoint), 1, profile.maxPointsPerGap);
+        int steps = profile.pointsPerGap;
+        for (int s = 0; s < steps; s++) WritePoint(written + s, i, s / (float)steps, first, last);
+        return written + steps;
     }
 
-    // Vector3.Slerp turns the direction by angle and lerps the length, which is the arc around the pivot.
+    // Catmull-Rom from sample i to i + 1, with the neighbours either side clamped to the drawn range.
     // uv.x is age (0 fresh, 1 gone), uv.y runs base (0) to tip (1); the shader cuts the shape from them.
-    private void WritePoint(int point, Sample from, Sample to, float t)
+    private void WritePoint(int point, int i, float t, int first, int last)
     {
-        Vector3 centre = Vector3.Lerp(from.pivot, to.pivot, t);
+        Sample before = samples[Mathf.Max(i - 1, first)];
+        Sample from = samples[i];
+        Sample to = samples[i + 1];
+        Sample after = samples[Mathf.Min(i + 2, last)];
+
         float age = Mathf.Clamp01(Mathf.Lerp(from.age, to.age, t) / profile.lifetimeFrames);
         int v = point * 2;
-        vertices[v] = centre + Vector3.Slerp(from.baseOffset, to.baseOffset, t);
-        vertices[v + 1] = centre + Vector3.Slerp(from.tipOffset, to.tipOffset, t);
+        vertices[v] = CatmullRom(before.basePosition, from.basePosition, to.basePosition, after.basePosition, t);
+        vertices[v + 1] = CatmullRom(before.tipPosition, from.tipPosition, to.tipPosition, after.tipPosition, t);
         uvs[v] = new Vector2(age, 0f);
         uvs[v + 1] = new Vector2(age, 1f);
+    }
+
+    private static Vector3 CatmullRom(Vector3 a, Vector3 b, Vector3 c, Vector3 d, float t)
+    {
+        float t2 = t * t;
+        float t3 = t2 * t;
+        return 0.5f * (2f * b + (c - a) * t + (2f * a - 5f * b + 4f * c - d) * t2 + (3f * b - a - 3f * c + d) * t3);
     }
 }

@@ -8,7 +8,8 @@ using UnityEngine;
 //
 // Presentation only: dithers the character away by how hidden it is from the local player, through _Fade (4x4
 // ordered dither; Crab/FlatToon Skin Layers in every pass, so the shadow thins with the body, and the face atlas in
-// the same pattern). Renderers with no _Fade material are skipped.
+// the same pattern), and blends it toward the background through _Chameleon (lit pass only, needs ChameleonFeature).
+// Fade floors of 1 give camo with no dither. Renderers with no _Fade material are skipped.
 //
 // Written into each renderer's own property block like FlashBlocks, so the hair tint and hit flash survive, and a block
 // survives ModelAppearance rewriting sharedMaterials. Rewritten every frame while faded, because a flash releasing a
@@ -19,6 +20,7 @@ using UnityEngine;
 public class StealthFade : MonoBehaviour, IBrainModule
 {
     private static readonly int FadeId = Shader.PropertyToID("_Fade");
+    private static readonly int ChameleonId = Shader.PropertyToID("_Chameleon");
 
     private readonly List<Renderer> found = new List<Renderer>();
     private readonly List<Renderer> renderers = new List<Renderer>();
@@ -50,8 +52,14 @@ public class StealthFade : MonoBehaviour, IBrainModule
     {
         if (stealth == null || stealth.Profile == null) return;
 
-        float fade = Fade();
-        if (fade >= 1f)
+        // Your own character against Preparation 0 with the self values, so you always see yourself; anyone else
+        // against the local player's Preparation, so a perceptive viewer sees them more solid.
+        StealthProfile profile = stealth.Profile;
+        StealthSystem viewer = StealthSystem.Local;
+        bool self = viewer == null || viewer == stealth;
+        float hidden = stealth.HiddenFrom(self ? 0f : viewer.Perception);
+
+        if (hidden <= 0f)
         {
             Release();
             return;
@@ -61,7 +69,11 @@ public class StealthFade : MonoBehaviour, IBrainModule
 
         if (!faded) FlashBlocks.Remember(renderers, hadBlock);
         faded = true;
+
+        float fade = Mathf.Lerp(1f, self ? profile.selfFadeFloor : profile.otherFadeFloor, hidden);
+        float chameleon = hidden * (self ? profile.selfChameleon : profile.otherChameleon);
         FlashBlocks.Write(renderers, block, FadeId, fade);
+        FlashBlocks.Write(renderers, block, ChameleonId, chameleon);
     }
 
     private void OnEnable()
@@ -75,19 +87,7 @@ public class StealthFade : MonoBehaviour, IBrainModule
         Unsubscribe();
     }
 
-    // Your own character against Preparation 0 with the self floor, so you always see yourself; anyone else against
-    // the local player's Preparation, so a perceptive viewer sees them more solid.
-    private float Fade()
-    {
-        StealthProfile profile = stealth.Profile;
-        StealthSystem viewer = StealthSystem.Local;
-        bool self = viewer == null || viewer == stealth;
-
-        float hidden = stealth.HiddenFrom(self ? 0f : viewer.Perception);
-        return Mathf.Lerp(1f, self ? profile.selfFadeFloor : profile.otherFadeFloor, hidden);
-    }
-
-    // Blocks this module added are cleared; a renderer that had one already keeps it, fade back at 1.
+    // Blocks this module added are cleared; a renderer that had one already keeps it, fade back at 1, chameleon at 0.
     private void Release()
     {
         if (!faded) return;
@@ -105,6 +105,7 @@ public class StealthFade : MonoBehaviour, IBrainModule
 
             r.GetPropertyBlock(block);
             block.SetFloat(FadeId, 1f);
+            block.SetFloat(ChameleonId, 0f);
             r.SetPropertyBlock(block);
         }
         hadBlock.Clear();

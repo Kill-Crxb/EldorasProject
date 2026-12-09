@@ -54,4 +54,10 @@ public class StealthProfile : ScriptableObject
 
     [Tooltip("Dither fade on other characters when fully hidden from you.")]
     [Range(0f, 1f)] public float otherFadeFloor = 0.15f;
+
+    [Tooltip("Chameleon on your own character when fully hidden. 0 = own colours, 1 = the background. Needs ChameleonFeature on the renderer.")]
+    [Range(0f, 1f)] public float selfChameleon = 0.7f;
+
+    [Tooltip("Chameleon on other characters when fully hidden from you.")]
+    [Range(0f, 1f)] public float otherChameleon = 1f;
 }

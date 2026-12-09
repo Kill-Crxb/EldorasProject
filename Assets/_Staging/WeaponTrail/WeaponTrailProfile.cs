@@ -29,8 +29,6 @@ public class WeaponTrailProfile : ScriptableObject
     [Header("Mesh")]
     [Tooltip("Raw samples kept. Enough for lifetimeFrames at the highest frame rate you expect.")]
     [Range(4, 128)] public int maxSamples = 40;
-    [Tooltip("Arc fill between two samples: one point per this many degrees the tip turned around the pivot.")]
-    [Range(0.5f, 30f)] public float degreesPerPoint = 3f;
-    [Tooltip("Most fill points between two samples, so a snap jump across a spin can't run away.")]
-    [Range(1, 64)] public int maxPointsPerGap = 16;
+    [Tooltip("Smoothing points between two samples (Catmull-Rom). Samples come every frame, so a few is plenty.")]
+    [Range(1, 8)] public int pointsPerGap = 3;
 }
