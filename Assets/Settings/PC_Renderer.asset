@@ -1,5 +1,48 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-8733817837405075328
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc77d9a615dab4046a4dc034886f821d, type: 3}
+  m_Name: ZLZ Screen Space Outline
+  m_EditorClassIdentifier: Assembly-CSharp::ZLZ.AnimeShader.ZLZ_ScreenSpaceOutlineFeature
+  m_Active: 0
+  characterLayers:
+    serializedVersion: 2
+    m_Bits: 1
+  outlineColor: {r: 0, g: 0, b: 0, a: 1}
+  thickness: 0.5
+  intensity: 0.75
+  normalEdge: 1
+  normalSensitivity: 0.5
+  depthEdge: 1
+  depthSensitivity: 0.5
+  occlusionTest: 1
+  occlusionBias: 0.02
+  distanceFade: 1
+  fadeDistance: {x: 10, y: 30}
+  farIntensity: 0
+  debugView: 0
+  injectionPoint: 300
+--- !u!114 &-6614466516066434716
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 94e33862f14147643a39d4cade600c98, type: 3}
+  m_Name: ZLZ Hull Outline
+  m_EditorClassIdentifier: Assembly-CSharp::ZLZ.AnimeShader.ZLZ_OutlineRendererFeature
+  m_Active: 1
 --- !u!114 &-4813427109914678225
 MonoBehaviour:
   m_ObjectHideFlags: 1
@@ -30,6 +73,45 @@ MonoBehaviour:
   m_Active: 1
   shader: {fileID: 4800000, guid: 0d004816d463e74e6b7b13298b066ea4, type: 3}
   injectionPoint: 550
+--- !u!114 &-3858533964128527506
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31a1468f744cf744a8ac93412903e6dd, type: 3}
+  m_Name: ZLZ Character Contact Shadow
+  m_EditorClassIdentifier: Assembly-CSharp::ZLZ.AnimeShader.ZLZ_CharacterContactShadowFeature
+  m_Active: 0
+  casterLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  resolution: 1
+  offset: 0.0045
+  depthBias: 0.01
+  maxRange: 0.3
+  strength: 1
+--- !u!114 &-3627261940202203137
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c5b377bfee3dcef71b9ed53e4530c287, type: 3}
+  m_Name: ChameleonFeature
+  m_EditorClassIdentifier: Assembly-CSharp::ChameleonFeature
+  m_Active: 1
+  settings:
+    injectionPoint: 400
+    characterLayers:
+      serializedVersion: 2
+      m_Bits: 768
 --- !u!114 &-686475078459631294
 MonoBehaviour:
   m_ObjectHideFlags: 1
@@ -100,10 +182,17 @@ MonoBehaviour:
     probeVolumeBlendStatesCS: {fileID: 7200000, guid: b9a23f869c4fd45f19c5ada54dd82176, type: 3}
   m_RendererFeatures:
   - {fileID: 7833122117494664109}
+  - {fileID: -3627261940202203137}
   - {fileID: -686475078459631294}
   - {fileID: -3987443584955524460}
   - {fileID: -4813427109914678225}
-  m_RendererFeatureMap: ad6b866f10d7b46c425941a18d2679f694dad0942fc1a9c82fec4cd18b4533bdl
+  - {fileID: 4208736147776277141}
+  - {fileID: -6614466516066434716}
+  - {fileID: -3858533964128527506}
+  - {fileID: -8733817837405075328}
+  - {fileID: 3755708847236184937}
+  - {fileID: 8350339957994455432}
+  m_RendererFeatureMap: ad6b866f10d7b46cff17f4c27b60a9cd425941a18d2679f694dad0942fc1a9c82fec4cd18b4533bd950a8d413a6f683a640125a3bfb134a46edb5692cdbb73ca8008805cf33ecb8669fb4d474cf51e3488810226f35de273l
   xrSystemData: {fileID: 0}
   postProcessData: {fileID: 11400000, guid: 41439944d30ece34e96484bdb6645b55, type: 2}
   m_AssetVersion: 3
@@ -112,7 +201,7 @@ MonoBehaviour:
     m_Bits: 4294967295
   m_OpaqueLayerMask:
     serializedVersion: 2
-    m_Bits: 4294967295
+    m_Bits: 98047
   m_TransparentLayerMask:
     serializedVersion: 2
     m_Bits: 4294967295
@@ -132,6 +221,218 @@ MonoBehaviour:
   m_AccurateGbufferNormals: 0
   m_IntermediateTextureMode: 0
   m_TileOnlyMode: 0
+--- !u!114 &3755708847236184937
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7907eabbd8c16794f8e329746ad879d3, type: 3}
+  m_Name: ZLZ Selection Outline
+  m_EditorClassIdentifier: Assembly-CSharp::ZLZ.AnimeShader.ZLZ_SelectionOutlineFeature
+  m_Active: 0
+  settings:
+    character:
+      outlineColor: {r: 0, g: 3.2931557, b: 8, a: 1}
+      outlineWidth: 5
+    enemy:
+      outlineColor: {r: 19.46857, g: 0, b: 0, a: 1}
+      outlineWidth: 5
+    item:
+      outlineColor: {r: 0, g: 8, b: 0.69755554, a: 1}
+      outlineWidth: 5
+    animation:
+      introDuration: 0.75
+      introWidthCurve:
+        serializedVersion: 2
+        m_Curve:
+        - serializedVersion: 3
+          time: 0
+          value: 0
+          inSlope: 4.927862
+          outSlope: 4.927862
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 0.5
+          value: 2
+          inSlope: 0.3385504
+          outSlope: 0.3385504
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 1
+          value: 1
+          inSlope: 0
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      introBrightnessCurve:
+        serializedVersion: 2
+        m_Curve:
+        - serializedVersion: 3
+          time: 0
+          value: 0
+          inSlope: 0
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 1
+          value: 1
+          inSlope: 0
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      loopPeriod: 1.5
+      loopWidthCurve:
+        serializedVersion: 2
+        m_Curve:
+        - serializedVersion: 3
+          time: 0
+          value: 1
+          inSlope: 0
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 0.5
+          value: 0.25
+          inSlope: 0
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 1
+          value: 1
+          inSlope: 0
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      loopBrightnessCurve:
+        serializedVersion: 2
+        m_Curve:
+        - serializedVersion: 3
+          time: 0
+          value: 1
+          inSlope: 0
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 0.5
+          value: 0.75
+          inSlope: 0
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 1
+          value: 1
+          inSlope: 0
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      outroDuration: 0.2
+      outroWidthCurve:
+        serializedVersion: 2
+        m_Curve:
+        - serializedVersion: 3
+          time: 0
+          value: 1
+          inSlope: 0
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 1
+          value: 0
+          inSlope: 0
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      outroBrightnessCurve:
+        serializedVersion: 2
+        m_Curve:
+        - serializedVersion: 3
+          time: 0
+          value: 1
+          inSlope: 0
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 1
+          value: 0
+          inSlope: 0
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+--- !u!114 &4208736147776277141
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f102303c29ebff4dbfeaaec1f7ff632, type: 3}
+  m_Name: ZLZ_AnimeToneMappingFeature
+  m_EditorClassIdentifier: Assembly-CSharp::ZLZ.AnimeShader.ZLZ_AnimeToneMappingFeature
+  m_Active: 1
+  InjectionPoint: 600
 --- !u!114 &7833122117494664109
 MonoBehaviour:
   m_ObjectHideFlags: 1
@@ -158,3 +459,19 @@ MonoBehaviour:
     BlurQuality: 0
     Falloff: 100
     SampleCount: -1
+--- !u!114 &8350339957994455432
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1294fad540fd591c7a70dad995c813ac, type: 3}
+  m_Name: VolumeFogFeature
+  m_EditorClassIdentifier: Assembly-CSharp::VolumeFogFeature
+  m_Active: 1
+  material: {fileID: 2100000, guid: c8a48d0851308718bab278d2d295b01b, type: 2}
+  resolution: 2
+  injectionPoint: 450

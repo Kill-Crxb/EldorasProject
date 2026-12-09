@@ -19,4 +19,17 @@ float4 SampleDisplacement(float2 xz)
     return float4(d.rg * on, d.ba);
 }
 
+// Fog stir. Movers and attack waves push the fog aside (read the field from nearer their path)
+// and thin it where they passed. The push turns as the mark fades, so the read point spirals in
+// and the fog curls instead of only parting. Returns where to read the fog; amount is how much
+// to thin it. Shared by the ground fog shells and the volume fog.
+float2 FogStirRead(float2 xz, float push, float swirl, out float amount)
+{
+    float4 stir = SampleDisplacement(xz);
+    amount = stir.g;
+    float turn = (1.0 - saturate(amount)) * swirl * TWO_PI;
+    float2 dir = float2(stir.b * cos(turn) - stir.a * sin(turn), stir.b * sin(turn) + stir.a * cos(turn));
+    return xz - dir * amount * push;
+}
+
 #endif

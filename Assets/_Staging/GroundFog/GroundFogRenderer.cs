@@ -8,6 +8,9 @@ using UnityEngine.Rendering;
 // component owns the grid, the baked heightmap, the density texture and the draws.
 // Draws are issued per camera from beginCameraRendering so the fog also shows
 // in the Scene view outside play mode.
+// The density field, centre and heightmap are also published as globals, so
+// Crab/GroundFogVolume (drawn by VolumeFogFeature) can raymarch the same fog in
+// 3D. Untick Draw Shells to keep the field running for it without the shells.
 [ExecuteAlways]
 public class GroundFogRenderer : MonoBehaviour
 {
@@ -17,6 +20,9 @@ public class GroundFogRenderer : MonoBehaviour
     [SerializeField] Transform follow;
     [SerializeField, Min(8f)] float extent = 120f;
     [SerializeField, Range(16, 254)] int gridResolution = 128;
+    [SerializeField] bool drawShells = true;
+    // The material's Height Cap is measured from this transform's Y; empty = world Y 0.
+    [SerializeField] Transform heightCapAnchor;
 
     // Two density texels per grid cell keeps the field texel-aligned when the
     // snapped centre steps, so it doesn't shimmer as the player walks.
@@ -29,6 +35,7 @@ public class GroundFogRenderer : MonoBehaviour
     static readonly int FogHeightTexId = Shader.PropertyToID("_FogHeightTex");
     static readonly int TerrainOriginId = Shader.PropertyToID("_FogTerrainOrigin");
     static readonly int TerrainSizeId = Shader.PropertyToID("_FogTerrainSize");
+    static readonly int CapBaseYId = Shader.PropertyToID("_FogCapBaseY");
     static readonly int LayerCountId = Shader.PropertyToID("_LayerCount");
     static readonly int NoiseScaleId = Shader.PropertyToID("_NoiseScale");
     static readonly int WarpId = Shader.PropertyToID("_Warp");
@@ -46,13 +53,16 @@ public class GroundFogRenderer : MonoBehaviour
     void OnEnable()
     {
         dirty = true;
+        FogSources.Live++;
         RenderPipelineManager.beginCameraRendering += HandleBeginCamera;
     }
 
     void OnDisable()
     {
         RenderPipelineManager.beginCameraRendering -= HandleBeginCamera;
+        FogSources.Live--;
         ReleaseResources();
+        Shader.SetGlobalVector(FogCentreId, Vector4.zero);
     }
 
     void OnValidate()
@@ -75,7 +85,9 @@ public class GroundFogRenderer : MonoBehaviour
         Vector3 centre = SnappedCentre();
         var centreAndExtent = new Vector4(centre.x, centre.y, centre.z, extent);
         DispatchDensity(centreAndExtent);
-        props.SetVector(FogCentreId, centreAndExtent);
+        Publish(FogCentreId, centreAndExtent);
+        Publish(CapBaseYId, heightCapAnchor != null ? heightCapAnchor.position.y : 0f);
+        if (!drawShells) return;
 
         var rp = new RenderParams(fogMaterial)
         {
@@ -120,7 +132,7 @@ public class GroundFogRenderer : MonoBehaviour
         props = new MaterialPropertyBlock();
         grid = BuildGrid(gridResolution);
         densityTex = BuildDensityTexture(gridResolution * DensityTexelsPerCell);
-        props.SetTexture(FogDensityTexId, densityTex);
+        Publish(FogDensityTexId, densityTex);
         BakeHeightmap();
         dirty = false;
     }
@@ -131,35 +143,39 @@ public class GroundFogRenderer : MonoBehaviour
         {
             // No terrain: flat fog at this object's height.
             Vector3 p = transform.position;
-            props.SetTexture(FogHeightTexId, Texture2D.blackTexture);
-            props.SetVector(TerrainOriginId, new Vector4(p.x, p.y, p.z, 0f));
-            props.SetVector(TerrainSizeId, new Vector4(1f, 0f, 1f, 2f));
+            Publish(FogHeightTexId, Texture2D.blackTexture);
+            Publish(TerrainOriginId, new Vector4(p.x, p.y, p.z, 0f));
+            Publish(TerrainSizeId, new Vector4(1f, 0f, 1f, 2f));
             return;
         }
 
-        // Baked from GetHeights (0..1 of size.y) rather than heightmapTexture,
-        // which stores heights at half range.
         TerrainData data = terrain.terrainData;
-        int res = data.heightmapResolution;
-        float[,] heights = data.GetHeights(0, 0, res, res);
-        var flat = new float[res * res];
-        System.Buffer.BlockCopy(heights, 0, flat, 0, flat.Length * sizeof(float));
-
-        heightTex = new Texture2D(res, res, TextureFormat.RFloat, false, true)
-        {
-            name = "GroundFogHeight",
-            wrapMode = TextureWrapMode.Clamp,
-            filterMode = FilterMode.Bilinear,
-            hideFlags = HideFlags.HideAndDontSave
-        };
-        heightTex.SetPixelData(flat, 0);
-        heightTex.Apply(false, true);
+        heightTex = FogHeightmap.Bake(data, "GroundFogHeight");
 
         Vector3 origin = terrain.GetPosition();
         Vector3 size = data.size;
-        props.SetTexture(FogHeightTexId, heightTex);
-        props.SetVector(TerrainOriginId, origin);
-        props.SetVector(TerrainSizeId, new Vector4(size.x, size.y, size.z, res));
+        Publish(FogHeightTexId, heightTex);
+        Publish(TerrainOriginId, origin);
+        Publish(TerrainSizeId, new Vector4(size.x, size.y, size.z, data.heightmapResolution));
+    }
+
+    // To the shells' property block and as a global for the volume version.
+    void Publish(int id, Texture value)
+    {
+        props.SetTexture(id, value);
+        Shader.SetGlobalTexture(id, value);
+    }
+
+    void Publish(int id, Vector4 value)
+    {
+        props.SetVector(id, value);
+        Shader.SetGlobalVector(id, value);
+    }
+
+    void Publish(int id, float value)
+    {
+        props.SetFloat(id, value);
+        Shader.SetGlobalFloat(id, value);
     }
 
     static Mesh BuildGrid(int n)

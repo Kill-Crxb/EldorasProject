@@ -44,6 +44,7 @@ namespace CrabSystem
         private static readonly int ChestStepId = Shader.PropertyToID("_ChestStep");
         private static readonly int TatTintId = Shader.PropertyToID("_TatTint");
         private static readonly int FadeId = Shader.PropertyToID("_Fade");
+        private static readonly int ChameleonId = Shader.PropertyToID("_Chameleon");
 
         private static readonly int[] MakeupIds =
         {
@@ -87,6 +88,7 @@ namespace CrabSystem
 
         [Header("Stealth")]
         [Range(0f, 1f)] public float fade = 1f;
+        [Range(0f, 1f)] public float chameleon;
 
         private Material material;
 
@@ -105,6 +107,7 @@ namespace CrabSystem
         {
             material.SetFloat(ChestStepId, chestStep);
             material.SetFloat(FadeId, fade);
+            material.SetFloat(ChameleonId, chameleon);
             material.SetColor(TatTintId, tattooTint);
 
             for (int i = 0; i < MakeupIds.Length; i++)
@@ -124,6 +127,12 @@ namespace CrabSystem
         {
             fade = Mathf.Clamp01(value);
             material.SetFloat(FadeId, fade);
+        }
+
+        public void SetChameleon(float value)
+        {
+            chameleon = Mathf.Clamp01(value);
+            material.SetFloat(ChameleonId, chameleon);
         }
 
         private Vector4 RegionVector(int index)

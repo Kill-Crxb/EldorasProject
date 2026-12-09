@@ -40,6 +40,14 @@ Shader "Crab/GroundFog"
         _StirPush ("Stir Push (m)", Float) = 1
         _StirSwirl ("Stir Swirl (turns as it fades, sign = way)", Range(-2, 2)) = 0.5
 
+        [Header(Terrain Mask  height from GroundFogRenderer Height Cap Anchor)]
+        [ToggleUI] _HeightCapOn ("Height Cap", Float) = 0
+        _HeightCap ("Max Ground Height (m above anchor)", Float) = 30
+        _HeightCapFade ("Height Fade (m)", Float) = 8
+        [ToggleUI] _SlopeMaskOn ("Slope Mask", Float) = 0
+        _MaxSlope ("Max Slope (deg)", Range(0, 90)) = 35
+        _SlopeFade ("Slope Fade (deg)", Range(0.1, 45)) = 10
+
         [Header(Fades)]
         _SoftDistance ("Soft Contact (m)", Float) = 1.5
         _NearFade ("Camera Near Fade (m)", Float) = 2
@@ -104,10 +112,17 @@ Shader "Crab/GroundFog"
                 float _StirCarve;
                 float _StirPush;
                 float _StirSwirl;
+                float _HeightCapOn;
+                float _HeightCap;
+                float _HeightCapFade;
+                float _SlopeMaskOn;
+                float _MaxSlope;
+                float _SlopeFade;
             CBUFFER_END
 
             #include "Assets/_Staging/Displacement/CrabDisplacement.hlsl"
             #include "Assets/_Staging/GroundFog/FogNoise.hlsl"
+            #include "Assets/_Staging/GroundFog/FogTerrain.hlsl"
 
             // Set per draw by GroundFogRenderer.
             TEXTURE2D(_FogDensityTex);  SAMPLER(sampler_FogDensityTex);
@@ -115,6 +130,7 @@ Shader "Crab/GroundFog"
             float4 _FogCentre;          // xyz snapped centre, w half extent
             float4 _FogTerrainOrigin;   // xyz terrain origin
             float4 _FogTerrainSize;     // xyz terrain size, w heightmap resolution
+            float _FogCapBaseY;         // world Y the height cap is measured from
 
             struct Attributes
             {
@@ -127,17 +143,8 @@ Shader "Crab/GroundFog"
                 float3 positionWS : TEXCOORD0;
                 float layer01 : TEXCOORD1;
                 half fogFactor : TEXCOORD2;
+                float mask : TEXCOORD3;
             };
-
-            float GroundHeight(float2 xz)
-            {
-                // Heightmap samples sit on texel corners, so map 0..1 onto texel centres.
-                float res = _FogTerrainSize.w;
-                float2 uv01 = saturate((xz - _FogTerrainOrigin.xz) / max(_FogTerrainSize.xz, 1e-4));
-                float2 uv = (uv01 * (res - 1.0) + 0.5) / res;
-                float h = SAMPLE_TEXTURE2D_LOD(_FogHeightTex, sampler_FogHeightTex, uv, 0).r;
-                return _FogTerrainOrigin.y + h * _FogTerrainSize.y;
-            }
 
             float2 FogUV(float2 xz)
             {
@@ -155,7 +162,12 @@ Shader "Crab/GroundFog"
 
                 float layer01 = (instanceID + 0.5) / _LayerCount;
                 float2 xz = _FogCentre.xz + (v.positionOS.xz - 0.5) * 2.0 * _FogCentre.w;
-                float y = GroundHeight(xz) + _BaseOffset + layer01 * _Thickness;
+                float2 ground = FogTerrainSample(TEXTURE2D_ARGS(_FogHeightTex, sampler_FogHeightTex), xz, _FogTerrainOrigin.xyz, _FogTerrainSize);
+                float y = ground.x + _BaseOffset + layer01 * _Thickness;
+
+                // Tested on the ground, not the shell, so the whole column fades together.
+                float2 maskOn = float2(_HeightCapOn, _SlopeMaskOn);
+                o.mask = FogTerrainMask(float2(ground.x - _FogCapBaseY, ground.y), _HeightCap, _HeightCapFade, _MaxSlope, _SlopeFade, maskOn);
 
                 o.positionWS = float3(xz.x, y, xz.y);
                 o.positionCS = TransformWorldToHClip(o.positionWS);
@@ -166,16 +178,14 @@ Shader "Crab/GroundFog"
 
             half4 frag(Varyings i) : SV_Target
             {
-                // Movers and attack waves push the fog aside (read the field from
-                // nearer their path) and thin it where they passed. The push turns as
-                // the mark fades, so the read point spirals in and the fog curls
-                // instead of only parting.
-                float4 stir = SampleDisplacement(i.positionWS.xz);
-                float amount = stir.g;
-                float turn = (1.0 - saturate(amount)) * _StirSwirl * TWO_PI;
-                float2 dir = float2(stir.b * cos(turn) - stir.a * sin(turn), stir.b * sin(turn) + stir.a * cos(turn));
-                float2 pushed = i.positionWS.xz - dir * amount * _StirPush;
+                // Movers and attack waves push the fog aside and thin it (CrabDisplacement.hlsl).
+                float amount;
+                float2 pushed = FogStirRead(i.positionWS.xz, _StirPush, _StirSwirl, amount);
                 float density = SampleDensity(pushed) - amount * _StirCarve;
+
+                // Masked ground (too high or too steep) eats the density, so patches
+                // shrink with clean edges rather than going see-through.
+                density -= 1.0 - i.mask;
 
                 // Per-pixel jitter of the threshold by about one layer hides the
                 // stair-steps between shells at low camera angles.
@@ -184,6 +194,10 @@ Shader "Crab/GroundFog"
                 float shape = saturate((density - threshold) / _EdgeSoftness);
                 float bands = max(_Bands, 1.0);
                 shape = lerp(shape, round(shape * bands) / bands, step(0.5, _Bands));
+
+                // Most of each shell is empty. Drop those pixels before the shadow, self-shadow
+                // and depth reads, which are most of the cost across 20-odd layers of overdraw.
+                clip(shape - 1e-3);
 
                 // Shadow coord per fragment, and the overload with the distance fade
                 // (same trap as the grass shader).

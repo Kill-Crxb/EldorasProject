@@ -25,7 +25,7 @@ Material:
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
-  - _EMISSION
+  - _OUTLINE_TINT
   - _SHADOWTEXMODE_ANCHORED
   m_InvalidKeywords: []
   m_LightmapFlags: 4
@@ -88,6 +88,10 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _EmissionMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _FaceShadowMap:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
@@ -157,6 +161,7 @@ Material:
     - _AdditionalLightScale: 0.25
     - _AlphaClip: 0
     - _AlphaToMask: 0
+    - _AmbientFallback: 0
     - _Bands: 1
     - _BaseLightSoftness: 0.01
     - _BaseLightStrength: 0.6
@@ -170,9 +175,15 @@ Material:
     - _Blend: 0
     - _BlendModePreserveSpecular: 1
     - _BumpScale: 1
+    - _Chameleon: 0
+    - _ChameleonEdgeKeep: 0
+    - _ChameleonEdgePower: 0.5
+    - _ChameleonMatchBrightness: 1
+    - _ChameleonShadeFloor: 0
     - _ChestStep: 0
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
+    - _ContactShadow: 0
     - _Cull: 2
     - _Cutoff: 0.5
     - _DetailAlbedoMapScale: 1
@@ -182,7 +193,7 @@ Material:
     - _EnvironmentReflections: 1
     - _FaceShadowLift: 0.5
     - _Fade: 1
-    - _FadeRimSize: 0.6
+    - _FadeRimSize: 0
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0
@@ -200,10 +211,10 @@ Material:
     - _OcclusionStrength: 1
     - _OutlineFadeFar: 150
     - _OutlineFadeNear: 40
-    - _OutlineSilhouetteBias: 1
+    - _OutlineSilhouetteBias: 2.7
     - _OutlineTintDarkness: 0
-    - _OutlineTintStrength: 0
-    - _OutlineWidth: 0
+    - _OutlineTintStrength: 1
+    - _OutlineWidth: 0.0098
     - _OutlineZOffset: 0
     - _Parallax: 0.005
     - _QueueOffset: 0
@@ -214,8 +225,12 @@ Material:
     - _Role: 4
     - _ScreenSpaceReflections: 1
     - _ScreenSpaceReflectionsContributeTransparent: 1
+    - _SecondShadeOffset: 0.35
+    - _SecondShadeStrength: 0
+    - _SelfShadowReject: 0
     - _ShadeSoftness: 0.012
     - _ShadeThreshold: 0.08
+    - _ShadowEdgeSmooth: 0
     - _ShadowPosOffset: 0
     - _ShadowStrength: 1
     - _ShadowTexAmount: 0.5
@@ -236,12 +251,17 @@ Material:
     - _SpecularSoftness: 0.02
     - _SrcBlend: 1
     - _SrcBlendAlpha: 1
+    - _StencilPass: 0
+    - _StencilRef: 0
     - _Surface: 0
+    - _TerminatorBandStrength: 0
+    - _TerminatorBandWidth: 0.12
     - _UseBaseLight: 0
     - _UseBaseSDF: 0
-    - _UseEmission: 1
+    - _UseEmission: 0
+    - _UseFaceShadowMap: 0
     - _UseHairSpecular: 0
-    - _UseOutlineTint: 0
+    - _UseOutlineTint: 1
     - _UseRamp: 0
     - _UseRim: 0
     - _UseShadowTex: 0
@@ -253,7 +273,7 @@ Material:
     - _ZOffset: -0.01
     - _ZWrite: 1
     m_Colors:
-    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+    - _BaseColor: {r: 0.4056604, g: 0.20857067, b: 0.20857067, a: 1}
     - _BaseLightDir: {r: 0, g: 1, b: 0.35, a: 0}
     - _BaseSDFHighlightColor: {r: 1, g: 1, b: 1, a: 1}
     - _ChestRect: {r: 0, g: 0, b: 0, a: 0}
@@ -275,6 +295,8 @@ Material:
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _FadeRimColor: {r: 0.5, g: 0.8, b: 1, a: 1}
     - _HairSpecColor: {r: 1, g: 1, b: 1, a: 1}
+    - _HeadForwardWS: {r: 0, g: 0, b: 1, a: 0}
+    - _HeadRightWS: {r: 1, g: 0, b: 0, a: 0}
     - _HitFlashColor: {r: 1, g: 1, b: 1, a: 1}
     - _IndirectMinColor: {r: 0.049999982, g: 0.049999982, b: 0.06999998, a: 1}
     - _MakeupTintA: {r: 1, g: 1, b: 1, a: 0}
@@ -283,6 +305,7 @@ Material:
     - _MakeupTintR: {r: 1, g: 1, b: 1, a: 0}
     - _OutlineColor: {r: 0, g: 0, b: 0, a: 1}
     - _RimColor: {r: 1, g: 1, b: 1, a: 1}
+    - _SecondShadeColor: {r: 0.78, g: 0.72, b: 0.82, a: 1}
     - _ShadeColor: {r: 0.71084017, g: 0.75717425, b: 0.9245283, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
     - _SpecularColor: {r: 1, g: 1, b: 1, a: 1}
@@ -291,5 +314,6 @@ Material:
     - _TatSpare: {r: 0, g: 0, b: 0, a: 0}
     - _TatTint: {r: 1, g: 1, b: 1, a: 1}
     - _TatWomb: {r: 0, g: 0, b: 0, a: 0}
+    - _TerminatorBandColor: {r: 0.85, g: 0.72, b: 0.74, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

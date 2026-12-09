@@ -512,7 +512,8 @@ Shader "Crab/FlatToon Cleanup (Staging)"
                 float4 positionOS : POSITION;
                 float3 normalOS   : NORMAL;
                 float2 uv         : TEXCOORD0;
-                float3 smoothNormalOS : TEXCOORD3;
+                float4 tangentOS  : TANGENT;
+                float3 smoothNormalTS : TEXCOORD3;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -532,12 +533,8 @@ Shader "Crab/FlatToon Cleanup (Staging)"
 
                 float3 extrudeOS = IN.normalOS;
 
-                // A mesh with no UV3 hands us (0,0,0) here, and normalize() of that is NaN,
-                // which stretches the hull across the whole screen. Fall back to the mesh
-                // normal so a missing bake degrades to a torn outline, not a disaster.
                 #ifdef _SMOOTHED_NORMALS
-                    float3 smoothOS = IN.smoothNormalOS;
-                    extrudeOS = dot(smoothOS, smoothOS) > 1e-6 ? normalize(smoothOS) : IN.normalOS;
+                    extrudeOS = GetOutlineExtrudeOS(IN.normalOS, IN.tangentOS, IN.smoothNormalTS);
                 #endif
 
                 float3 positionWS = TransformObjectToWorld(IN.positionOS.xyz);

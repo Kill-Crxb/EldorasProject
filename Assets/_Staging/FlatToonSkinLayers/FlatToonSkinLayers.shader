@@ -1,6 +1,7 @@
 // STAGING COPY of Crab/FlatToon: the 2026-10-30 cleanup pass plus skin layers (chest slots,
 // makeup, tattoos, six cloth layers, behind _SKIN_LAYERS) and the stealth fade (_Fade, all
-// passes). Base sampling and clipping live in CrabToonSkinSurface.hlsl beside this file.
+// passes) and chameleon (_Chameleon, lit pass, needs ChameleonFeature). Base sampling and
+// clipping live in CrabToonSkinSurface.hlsl beside this file.
 // Promote over Packages/com.crxb.crabsystem/Runtime/Rendering/Shaders/FlatToon.shader once the
 // cleanup copy has passed, and delete this folder. Design: FlatToon Character Skin Layers doc.
 //
@@ -36,6 +37,11 @@ Shader "Crab/FlatToon Skin Layers (Staging)"
         [HideInInspector] _DstBlend ("Dst Blend", Float) = 0
         [HideInInspector] _ZWrite ("ZWrite", Float) = 1
         _ObjectID ("Object ID (for edge lines)", Range(0,1)) = 0
+        // Marks a stencil bit where this draws. Hair sets 8 + Replace so the face plane's
+        // eyes can show through it (Face Atlas, Show Through Hair). Write mask = Ref: only
+        // that bit is touched. 0 = off.
+        [IntRange] _StencilRef ("Stencil Bit (hair: 8)", Range(0, 128)) = 0
+        [Enum(UnityEngine.Rendering.StencilOp)] _StencilPass ("Stencil Op (hair: Replace)", Float) = 0
 
         [Header(Shading)][Space(4)]
         _ShadeColor ("Shade Tint (multiply)", Color) = (0.62, 0.62, 0.68, 1)
@@ -48,14 +54,31 @@ Shader "Crab/FlatToon Skin Layers (Staging)"
         _ShadowStrength ("Cast Shadow Strength", Range(0,1)) = 1.0
         _AdditionalLightScale ("Additional Light Scale", Range(0,1)) = 0.25
 
+        // Shadow shaping (ZLZ_Learnings batch 2). Every one is off at 0.
+        _ShadowEdgeSmooth ("Cast Shadow Edge Smoothing", Range(0,1)) = 0
+        _SelfShadowReject ("Ignore Own Shadow (shadow depth, try 0.005)", Range(0, 0.05)) = 0
+        _SecondShadeStrength ("Second Shade", Range(0,1)) = 0
+        _SecondShadeColor ("Second Shade Tint (multiply)", Color) = (0.78, 0.72, 0.82, 1)
+        _SecondShadeOffset ("Second Shade Offset (N.L past terminator)", Range(0,1)) = 0.35
+        _TerminatorBandStrength ("Terminator Band", Range(0,1)) = 0
+        _TerminatorBandColor ("Terminator Band Tint (multiply)", Color) = (0.85, 0.72, 0.74, 1)
+        _TerminatorBandWidth ("Terminator Band Width", Range(0.01, 0.5)) = 0.12
+        _ContactShadow ("Contact Shadow (needs the Toon Contact Shadow feature)", Range(0,1)) = 0
+        _OccluderCutout ("Occluder Cutout (needs an OccluderCutout driver)", Range(0,1)) = 1
+
         [Header(Ambient)][Space(4)]
         _IndirectMinColor ("Indirect Floor Color", Color) = (0.05, 0.05, 0.07, 1)
         _IndirectStrength ("Ambient Hue Pickup", Range(0,1)) = 0.3
+        _AmbientFallback ("No-Sun Fallback Light", Range(0,1)) = 0
 
         [Header(Face)][Space(4)]
         [Toggle] _IsFace ("Is Face", Float) = 0
         _FaceShadowLift ("Face Shadow Lift", Range(0,1)) = 0.5
         _ShadowPosOffset ("Shadow Test Offset", Range(0,1)) = 0.0
+        [Toggle(_FACE_SHADOW_MAP)] _UseFaceShadowMap ("Use Face Shadow Map", Float) = 0
+        [NoScaleOffset] _FaceShadowMap ("Face Shadow Map (from Bake Face Shadow Map)", 2D) = "white" {}
+        [HideInInspector] _HeadForwardWS ("Head Forward (driven at runtime)", Vector) = (0, 0, 1, 0)
+        [HideInInspector] _HeadRightWS ("Head Right (driven at runtime)", Vector) = (1, 0, 0, 0)
 
         [Header(Base SDF)][Space(4)]
         [Toggle(_BASE_SDF)] _UseBaseSDF ("Enable Base SDF", Float) = 0
@@ -158,6 +181,13 @@ Shader "Crab/FlatToon Skin Layers (Staging)"
         [HDR] _FadeRimColor ("Fade Rim Color", Color) = (0.5, 0.8, 1, 1)
         _FadeRimSize ("Fade Rim Size", Range(0,1)) = 0.6
 
+        [Header(Chameleon)][Space(4)]
+        _Chameleon ("Chameleon (0 own colour, 1 background, driven at runtime)", Range(0,1)) = 0
+        _ChameleonShadeFloor ("Chameleon Shade Floor", Range(0,1)) = 0.6
+        _ChameleonEdgeKeep ("Chameleon Edge Keep", Range(0,1)) = 0.3
+        _ChameleonEdgePower ("Chameleon Edge Power", Range(0.5,8)) = 3
+        _ChameleonMatchBrightness ("Chameleon Match Brightness", Range(0,1)) = 1
+
         [Header(Hit Flash)][Space(4)]
         _HitFlash ("Hit Flash (driven at runtime)", Range(0, 1)) = 0
         [HDR] _HitFlashColor ("Hit Flash Color", Color) = (1,1,1,1)
@@ -216,6 +246,19 @@ Shader "Crab/FlatToon Skin Layers (Staging)"
             half   _LightColorInfluence;
             half   _ShadowStrength;
             half   _AdditionalLightScale;
+            half   _ShadowEdgeSmooth;
+            half   _SelfShadowReject;
+            half   _SecondShadeStrength;
+            half4  _SecondShadeColor;
+            half   _SecondShadeOffset;
+            half   _TerminatorBandStrength;
+            half4  _TerminatorBandColor;
+            half   _TerminatorBandWidth;
+            half   _ContactShadow;
+            half   _OccluderCutout;
+            half   _AmbientFallback;
+            half4  _HeadForwardWS;
+            half4  _HeadRightWS;
             half4  _IndirectMinColor;
             half   _IndirectStrength;
             half   _IsFace;
@@ -293,7 +336,14 @@ Shader "Crab/FlatToon Skin Layers (Staging)"
             half   _Fade;
             half4  _FadeRimColor;
             half   _FadeRimSize;
+            half   _Chameleon;
+            half   _ChameleonShadeFloor;
+            half   _ChameleonEdgeKeep;
+            half   _ChameleonEdgePower;
+            half   _ChameleonMatchBrightness;
         CBUFFER_END
+
+        #include "Packages/com.crxb.crabsystem/Runtime/Rendering/Shaders/CrabOccluderCutout.hlsl"
         ENDHLSL
 
         // ---------------------------------------------------------------- lit
@@ -308,6 +358,14 @@ Shader "Crab/FlatToon Skin Layers (Staging)"
             Blend [_SrcBlend] [_DstBlend]
             ZWrite [_ZWrite]
 
+            Stencil
+            {
+                Ref [_StencilRef]
+                WriteMask [_StencilRef]
+                Comp Always
+                Pass [_StencilPass]
+            }
+
             HLSLPROGRAM
             #pragma target 3.5
             #pragma vertex ToonVertex
@@ -316,6 +374,7 @@ Shader "Crab/FlatToon Skin Layers (Staging)"
             #pragma shader_feature_local_fragment _ALPHATEST_ON
             #pragma shader_feature_local_fragment _USE_RAMP
             #pragma shader_feature_local_fragment _BASE_SDF
+            #pragma shader_feature_local_fragment _FACE_SHADOW_MAP
             #pragma shader_feature_local_fragment _BASE_LIGHT
             #pragma shader_feature_local_fragment _SHADOW_TEXTURE
             #pragma shader_feature_local_fragment _SHADOWTEXMODE_UV _SHADOWTEXMODE_SCREEN _SHADOWTEXMODE_ANCHORED
@@ -340,12 +399,17 @@ Shader "Crab/FlatToon Skin Layers (Staging)"
             TEXTURE2D(_ShadeRamp);     SAMPLER(sampler_ShadeRamp);
             TEXTURE2D(_ShadowTex);     SAMPLER(sampler_ShadowTex);
             TEXTURE2D(_BaseSDF);       SAMPLER(sampler_BaseSDF);
+            TEXTURE2D(_FaceShadowMap); SAMPLER(sampler_FaceShadowMap);
             TEXTURE2D(_HairShiftMap);  SAMPLER(sampler_HairShiftMap);
             TEXTURE2D(_EmissionMap);   SAMPLER(sampler_EmissionMap);
 
             #include "Packages/com.crxb.crabsystem/Runtime/Rendering/Shaders/CrabToonLighting.hlsl"
+            #include "Packages/com.crxb.crabsystem/Runtime/Rendering/Shaders/CrabToonContactShadow.hlsl"
             #include "Packages/com.crxb.crabsystem/Runtime/Rendering/Shaders/CrabToonOutline.hlsl"
             #include "CrabToonSkinSurface.hlsl"
+
+            // Screen behind the characters, set globally by ChameleonFeature.
+            TEXTURE2D_X(_ChameleonBG);
 
             struct Attributes
             {
@@ -430,6 +494,8 @@ Shader "Crab/FlatToon Skin Layers (Staging)"
 
             half4 ToonFragment(Varyings IN, FRONT_FACE_TYPE cullFace : FRONT_FACE_SEMANTIC) : SV_Target
             {
+                CrabOccluderCutout(IN.positionWS, IN.positionCS, _OccluderCutout);
+
                 UNITY_SETUP_INSTANCE_ID(IN);
 
                 half4 albedo = ToonBaseAlbedo(IN.uv);
@@ -464,11 +530,27 @@ Shader "Crab/FlatToon Skin Layers (Staging)"
 
                 // Main light shadows are sampled from an offset position, so the shadow map
                 // does not resolve a nose or a fringe into blotches across the cheek.
-                Light mainLight = GetMainLight();
+                Light mainLight = ToonFallbackMainLight(GetMainLight(), _AmbientFallback);
                 float4 shadowCoord = GetToonShadowCoord(IN.positionWS, mainLight.direction);
 
                 #if defined(_MAIN_LIGHT_SHADOWS) || defined(_MAIN_LIGHT_SHADOWS_CASCADE) || defined(_MAIN_LIGHT_SHADOWS_SCREEN)
-                    mainLight.shadowAttenuation = MainLightRealtimeShadow(shadowCoord);
+                    half realtimeShadow = MainLightRealtimeShadow(shadowCoord);
+                    mainLight.shadowAttenuation = ToonRejectSelfShadow(realtimeShadow, shadowCoord, _SelfShadowReject);
+                #endif
+
+                mainLight.shadowAttenuation = min(mainLight.shadowAttenuation, ToonBakedShadow());
+                mainLight.shadowAttenuation *= ToonContactShadow(IN.positionWS, mainLight.direction, _ContactShadow);
+                half mainNdotL = dot(normalWS, mainLight.direction);
+                half shadeInput = mainNdotL;
+                half secondShadeInput = mainNdotL;
+
+                // A face shades from the painted face shadow map and the head's direction
+                // instead of its normals (ToonFaceShadeInput).
+                #ifdef _FACE_SHADOW_MAP
+                    half4 faceMap = SAMPLE_TEXTURE2D(_FaceShadowMap, sampler_FaceShadowMap, IN.uv);
+                    half2 face = ToonFaceShadeInput(faceMap, mainLight.direction, _HeadForwardWS.xyz, _HeadRightWS.xyz, _SecondShadeOffset);
+                    shadeInput = face.x;
+                    secondShadeInput = face.y;
                 #endif
 
                 // Nothing below reads inputData directly, but LIGHT_LOOP_BEGIN does: the cluster
@@ -480,7 +562,7 @@ Shader "Crab/FlatToon Skin Layers (Staging)"
                 inputData.shadowCoord = shadowCoord;
                 inputData.normalizedScreenSpaceUV = screenUV;
 
-                half3 directRamp = ToonLightContribution(mainLight, normalWS, occlusion, false);
+                half3 directRamp = ToonMainLightContribution(mainLight, shadeInput, occlusion, _ShadowEdgeSmooth);
                 half3 specular = half3(0, 0, 0);
 
                 #ifdef _TOON_SPECULAR
@@ -551,9 +633,11 @@ Shader "Crab/FlatToon Skin Layers (Staging)"
                 #endif
 
                 half3 shadeTint = lerp(_ShadeColor.rgb, _ClothShadeColor.rgb, cloth.shadeMix);
+                shadeTint = ToonSecondShade(shadeTint, secondShadeInput, _SecondShadeColor.rgb, _SecondShadeStrength, _SecondShadeOffset);
                 specular *= cloth.specular;
 
                 half3 color = CompositeToon(albedo.rgb, shadeTint, directRamp, ToonAmbient());
+                color = ToonTerminatorBand(color, shadeInput, _TerminatorBandColor.rgb, _TerminatorBandStrength, _TerminatorBandWidth);
                 color += specular;
                 color += sdfHighlight * _BaseSDFHighlightColor.rgb;
 
@@ -575,9 +659,28 @@ Shader "Crab/FlatToon Skin Layers (Staging)"
                 // Ink goes on after lighting, like the outline it stands in for.
                 color = lerp(color, cloth.inkColor, cloth.ink);
 
+                half stealthFresnel = 1.0h - saturate(dot(normalWS, viewDirWS));
+
+                // Chameleon: blend toward the screen behind the character. The background is
+                // scaled by this pixel's light so the cel bands still read through the camo, and
+                // the silhouette edge keeps some own colour. Before the rim and hit flash so both
+                // stay on top. The copy is already fogged, so distant camo takes fog twice.
+                half3 behind = SAMPLE_TEXTURE2D_X(_ChameleonBG, sampler_LinearClamp, screenUV).rgb;
+                half3 camo = behind * lerp(_ChameleonShadeFloor.xxx, 1.0h, saturate(directRamp));
+                half chameleonEdge = pow(stealthFresnel, _ChameleonEdgePower);
+                half chameleon = _Chameleon * (1.0h - chameleonEdge * _ChameleonEdgeKeep);
+
+                // Darken bright cloth toward the background first, so white keeps its hue at
+                // partial camo instead of blowing out over dark grass. Measured against the
+                // unlit albedo, not the lit colour, so the cel shading survives. Only ever
+                // darkens: brightening dark hair to match stone pushed it to neon.
+                half3 lumaWeights = half3(0.2126h, 0.7152h, 0.0722h);
+                half brightness = min(dot(behind, lumaWeights) / max(dot(albedo.rgb, lumaWeights), 1e-3h), 1.0h);
+                color = lerp(color, color * brightness, chameleon * _ChameleonMatchBrightness);
+                color = lerp(color, camo, chameleon);
+
                 // Stealth reads as a cloak rather than a plain fade: the silhouette edge
                 // brightens as the body dithers away. Zero at _Fade = 1.
-                half stealthFresnel = 1.0h - saturate(dot(normalWS, viewDirWS));
                 half stealthEdge = 1.0h - _FadeRimSize;
                 half stealthRim = smoothstep(stealthEdge, stealthEdge + 0.02h, stealthFresnel);
                 color += stealthRim * _FadeRimColor.rgb * (1.0h - _Fade);
@@ -624,7 +727,8 @@ Shader "Crab/FlatToon Skin Layers (Staging)"
                 float4 positionOS : POSITION;
                 float3 normalOS   : NORMAL;
                 float2 uv         : TEXCOORD0;
-                float3 smoothNormalOS : TEXCOORD3;
+                float4 tangentOS  : TANGENT;
+                float3 smoothNormalTS : TEXCOORD3;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -633,6 +737,7 @@ Shader "Crab/FlatToon Skin Layers (Staging)"
                 float4 positionCS : SV_POSITION;
                 float2 uv         : TEXCOORD0;
                 float  fogCoord   : TEXCOORD1;
+                float3 positionWS : TEXCOORD2;
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
@@ -644,12 +749,8 @@ Shader "Crab/FlatToon Skin Layers (Staging)"
 
                 float3 extrudeOS = IN.normalOS;
 
-                // A mesh with no UV3 hands us (0,0,0) here, and normalize() of that is NaN,
-                // which stretches the hull across the whole screen. Fall back to the mesh
-                // normal so a missing bake degrades to a torn outline, not a disaster.
                 #ifdef _SMOOTHED_NORMALS
-                    float3 smoothOS = IN.smoothNormalOS;
-                    extrudeOS = dot(smoothOS, smoothOS) > 1e-6 ? normalize(smoothOS) : IN.normalOS;
+                    extrudeOS = GetOutlineExtrudeOS(IN.normalOS, IN.tangentOS, IN.smoothNormalTS);
                 #endif
 
                 float3 positionWS = TransformObjectToWorld(IN.positionOS.xyz);
@@ -675,11 +776,14 @@ Shader "Crab/FlatToon Skin Layers (Staging)"
                 OUT.positionCS = positionCS;
                 OUT.uv = TRANSFORM_TEX(IN.uv, _BaseMap);
                 OUT.fogCoord = ComputeFogFactor(positionCS.z);
+                OUT.positionWS = positionWS;
                 return OUT;
             }
 
             half4 OutlineFragment(Varyings IN) : SV_Target
             {
+                CrabOccluderCutout(IN.positionWS, IN.positionCS, _OccluderCutout);
+
                 half4 albedo = ToonBaseAlbedo(IN.uv);
                 ToonClip(albedo.a, IN.positionCS.xy);
 
@@ -815,6 +919,7 @@ Shader "Crab/FlatToon Skin Layers (Staging)"
             {
                 float4 positionCS : SV_POSITION;
                 float2 uv         : TEXCOORD0;
+                float3 positionWS : TEXCOORD1;
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
@@ -825,11 +930,14 @@ Shader "Crab/FlatToon Skin Layers (Staging)"
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(OUT);
                 OUT.positionCS = ApplyZOffset(TransformObjectToHClip(IN.positionOS.xyz), _ZOffset);
                 OUT.uv = TRANSFORM_TEX(IN.uv, _BaseMap);
+                OUT.positionWS = TransformObjectToWorld(IN.positionOS.xyz);
                 return OUT;
             }
 
             half4 DepthFragment(Varyings IN) : SV_Target
             {
+                CrabOccluderCutout(IN.positionWS, IN.positionCS, _OccluderCutout);
+
                 ToonClip(ToonBaseAlbedo(IN.uv).a, IN.positionCS.xy);
 
                 return 0;
@@ -871,6 +979,7 @@ Shader "Crab/FlatToon Skin Layers (Staging)"
                 float4 positionCS : SV_POSITION;
                 float3 normalWS   : TEXCOORD0;
                 float2 uv         : TEXCOORD1;
+                float3 positionWS : TEXCOORD2;
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
@@ -882,11 +991,14 @@ Shader "Crab/FlatToon Skin Layers (Staging)"
                 OUT.positionCS = ApplyZOffset(TransformObjectToHClip(IN.positionOS.xyz), _ZOffset);
                 OUT.normalWS = TransformObjectToWorldNormal(IN.normalOS);
                 OUT.uv = TRANSFORM_TEX(IN.uv, _BaseMap);
+                OUT.positionWS = TransformObjectToWorld(IN.positionOS.xyz);
                 return OUT;
             }
 
             half4 DepthNormalsFragment(Varyings IN) : SV_Target
             {
+                CrabOccluderCutout(IN.positionWS, IN.positionCS, _OccluderCutout);
+
                 ToonClip(ToonBaseAlbedo(IN.uv).a, IN.positionCS.xy);
 
                 // Alpha of the normals buffer is otherwise unused, so the object ID
