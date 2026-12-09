@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a27d42a8c4fab1491b6ac93ef959ecc2, type: 3}
+  m_Name: FacilityLayout_Zoo
+  m_EditorClassIdentifier: Assembly-CSharp::CrabSystem.FacilityLayout
+  mapSize: {x: 20, y: 20}
+  cellSize: 20
+  floorHeight: 1
+  rimWidth: 2
+  headroom: 30
+  wallMaterial: {fileID: 2100000, guid: 3c8d7fc203a5d7841a3b08c0d090f658, type: 2}
+  floorMaterial: {fileID: 2100000, guid: c7f809db615f72e5785bb017eaf3b6cb, type: 2}
+  terrainMaterial: {fileID: 2100000, guid: 7132d4b9eb616c0c6a738329d8a1965c, type: 2}
+  wallLayer: StaticProp
+  slots:
+  - bay: {fileID: 11400000, guid: a35e1be3575785da38ad3ec0f474ca03, type: 2}
+    cell: {x: 0, y: 1}
+    turns: 0
+  - bay: {fileID: 11400000, guid: 27a5e11e27de3ca97b6f9d56b44970de, type: 2}
+    cell: {x: 10, y: 3}
+    turns: 0
+  - bay: {fileID: 11400000, guid: 6103426d2c24ba1bd9b4f81236784dcb, type: 2}
+    cell: {x: 10, y: 1}
+    turns: 0
+  - bay: {fileID: 11400000, guid: fb6afd325172b9a7ba721f1720c27702, type: 2}
+    cell: {x: 14, y: 5}
+    turns: 0
+  - bay: {fileID: 11400000, guid: d083adb87cd9bb9ca832f5f594ebeb33, type: 2}
+    cell: {x: 12, y: 1}
+    turns: 0

@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 830e13e725e6471d86d1c8ba34201449, type: 3}
+  m_Name: Material_NickelSilver
+  m_EditorClassIdentifier: 
+  materialId: nickel_silver
+  displayName: Nickel Silver
+  family: 0
+  rarity: 4
+  properties:
+    durability: 5
+    beauty: 4
+    weight: 4
+    magicalPotential: 2
+    edge: 3
+    impact: 4
+  latentPower:
+    powerId: 
+    ranks:
+    - active: []
+      passiveTag: 
+      passiveAmount: 0
+    - active: []
+      passiveTag: 
+      passiveAmount: 0
+    - active: []
+      passiveTag: 
+      passiveAmount: 0
+  extraEffects: []
+  alloyOf:
+  - material: {fileID: 11400000, guid: 72bc83f40796434fb4c379d443e2ad35, type: 2}
+    units: 1
+  - material: {fileID: 11400000, guid: 46ff8769369c4c138ea6d6c36ccfdcc5, type: 2}
+    units: 2
+  - material: {fileID: 11400000, guid: ff6e09c8b6f340e492bcf11a57748a97, type: 2}
+    units: 1
+  consumable: 0

@@ -18,13 +18,20 @@ MonoBehaviour:
   icon: {fileID: 21300000, guid: b906fea0feef57a4ab4ae21578cc1c5a, type: 3}
   worldPrefab: {fileID: 0}
   equippedPrefab: {fileID: 620034318139527883, guid: 6556b79a851ed4164916457671daff34, type: 3}
+  appearanceGroup: 
+  appearanceOption: 
   category: {fileID: 11400000, guid: 3a1a0cc2fa1f1d24297bde78aa943866, type: 2}
   subType: {fileID: 11400000, guid: 45b10114e6a9cf4429ede1e21e7a4c87, type: 2}
   gridWidth: 1
   gridHeight: 2
   weaponData: {fileID: 11400000, guid: f1c7642795390ad439818e9f715f1f0c, type: 2}
   moveset: {fileID: 11400000, guid: 181942ccc5bbba9618fc740f9e166850, type: 2}
+  reach: 1.5
   stats: []
+  facts:
+  - WieldingMedium
+  - WieldingEdge
+  rewards: []
   rarity: 0
   maxStackSize: 1
   tags:
@@ -34,10 +41,7 @@ MonoBehaviour:
   - Sword
   - Blade
   - Weapon
-  baseValue: 150
+  baseValue: 0
   dropsOnDeath: 1
   isTradeable: 1
   isDestructible: 1
-  facts:
-  - WieldingMedium
-  - WieldingEdge

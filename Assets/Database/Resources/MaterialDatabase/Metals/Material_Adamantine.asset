@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 830e13e725e6471d86d1c8ba34201449, type: 3}
+  m_Name: Material_Adamantine
+  m_EditorClassIdentifier: 
+  materialId: adamantine
+  displayName: Adamantine
+  family: 0
+  rarity: 6
+  properties:
+    durability: 6
+    beauty: 3
+    weight: 1
+    magicalPotential: 4
+    edge: 6
+    impact: 1
+  latentPower:
+    powerId: 
+    ranks:
+    - active: []
+      passiveTag: 
+      passiveAmount: 0
+    - active: []
+      passiveTag: 
+      passiveAmount: 0
+    - active: []
+      passiveTag: 
+      passiveAmount: 0
+  extraEffects: []
+  alloyOf: []
+  consumable: 0

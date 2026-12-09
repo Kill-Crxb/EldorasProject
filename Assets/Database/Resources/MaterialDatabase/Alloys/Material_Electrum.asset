@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 830e13e725e6471d86d1c8ba34201449, type: 3}
+  m_Name: Material_Electrum
+  m_EditorClassIdentifier: 
+  materialId: electrum
+  displayName: Electrum
+  family: 0
+  rarity: 5
+  properties:
+    durability: 2
+    beauty: 6
+    weight: 5
+    magicalPotential: 6
+    edge: 2
+    impact: 3
+  latentPower:
+    powerId: 
+    ranks:
+    - active: []
+      passiveTag: 
+      passiveAmount: 0
+    - active: []
+      passiveTag: 
+      passiveAmount: 0
+    - active: []
+      passiveTag: 
+      passiveAmount: 0
+  extraEffects: []
+  alloyOf:
+  - material: {fileID: 11400000, guid: 88a62db1b32f485d9ca6030b14ec1bd3, type: 2}
+    units: 1
+  - material: {fileID: 11400000, guid: 4b692396d45047ad8fff4b0a1d941095, type: 2}
+    units: 1
+  consumable: 0

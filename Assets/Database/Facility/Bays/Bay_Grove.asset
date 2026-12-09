@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa79fd724ee7fe42e881bcde51eedcf1, type: 3}
+  m_Name: Bay_Grove
+  m_EditorClassIdentifier: Assembly-CSharp::CrabSystem.BayDefinition
+  bayId: grove
+  displayName: Grove
+  tests: 'Terrain Bay: ground, fog, weather and creatures. Move the Zoo terrain in here.'
+  span: {x: 4, y: 4}
+  depth: 4
+  ramp: 0
+  terrain: 1
+  terrainHeight: 4
+  colour: {r: 0.55, g: 0.78, b: 0.5, a: 1}
+  prefab: {fileID: 581845924459591952, guid: 84a65d00ea955f3f0b9c85b538582662, type: 3}

@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59dd65d0928b4cc5ad2dcda1b12fa9ef, type: 3}
+  m_Name: MaterialRules
+  m_EditorClassIdentifier: 
+  budgetBase: 14
+  rarityNames:
+  - Common
+  - Uncommon
+  - Scarce
+  - Rare
+  - Precious
+  - Legendary
+  alloyRarityCap: 5
+  edgedMinEdge: 4
+  bluntMinImpact: 4
+  armourMinDurability: 4
+  quality:
+  - name: Plain
+    valueMultiplier: 1
+    latentRank: 0
+  - name: Well-made
+    valueMultiplier: 2
+    latentRank: 1
+  - name: Fine
+    valueMultiplier: 3
+    latentRank: 1
+  - name: Superior
+    valueMultiplier: 4
+    latentRank: 2
+  - name: Exceptional
+    valueMultiplier: 5
+    latentRank: 2
+  - name: Masterwork
+    valueMultiplier: 6
+    latentRank: 3
+  grades:
+  - name: Grade 1
+    maxLatentRank: 1
+  - name: Grade 2
+    maxLatentRank: 1
+  - name: Grade 3
+    maxLatentRank: 2
+  - name: Grade 4
+    maxLatentRank: 2
+  - name: Great
+    maxLatentRank: 3
+  - name: Perfect
+    maxLatentRank: 3
