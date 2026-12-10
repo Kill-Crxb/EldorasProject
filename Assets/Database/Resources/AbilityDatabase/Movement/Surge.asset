@@ -82,6 +82,7 @@ MonoBehaviour:
   abilityType: 2
   abilityCategory: 2
   tags:
+  - movement
   - surge
   targetType: 4
   range: 0

@@ -86,6 +86,7 @@ MonoBehaviour:
   abilityType: 2
   abilityCategory: 2
   tags:
+  - movement
   - dodge
   - dash
   targetType: 4

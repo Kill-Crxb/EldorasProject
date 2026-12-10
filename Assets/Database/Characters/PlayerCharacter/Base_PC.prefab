@@ -2250,6 +2250,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 90e89ec44aa14d06998330788fa6c298, type: 2}
   - {fileID: 11400000, guid: 75d2012f210e4c059600620fa22b8017, type: 2}
   - {fileID: 11400000, guid: ce74a9efa20347c39b9d9b9ed71a026e, type: 2}
+  - {fileID: 11400000, guid: 8293e9d72db74a69befa994af1380ab3, type: 2}
   pageDefinitions:
   - {fileID: 11400000, guid: 77917c6cafde6fa4e951b6afece738ed, type: 2}
   - {fileID: 11400000, guid: 3edae4ff41e326a4c902f207139ba046, type: 2}
@@ -3979,8 +3980,10 @@ MonoBehaviour:
   cameraRelativeMovement: 1
   showDebugInfo: 0
   keybindRoutes:
+  - barId: movement
+    keybinds: 8
   - barId: modifier
-    keybinds: 7
+    keybinds: 9
   - barId: mouse
     keybinds: 6
   - barId: centre
