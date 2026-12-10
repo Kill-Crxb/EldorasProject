@@ -15,14 +15,14 @@ MonoBehaviour:
   resourceId: movement_charges
   isTemporary: 0
   displayName: Movement Charges
-  description: Dashes and other movement abilities spend these. One returns every 2 s without using one.
+  description: Dodge, Dash, Surge and Shift spend one each. They return one at a time, 5 s each; spending one restarts the 5 s.
   maxStatId: character.max_movement_charges
   minValue: 0
   allowNegative: 0
   regenSource: {fileID: 0}
   amountPerSourcePoint: 10
   secondsPerSourcePoint: 5
-  regenPerSecond: 0.5
+  regenPerSecond: 0.2
   regenDelay: 0
   refillWholeUnits: 1
   regenStatId: res.charge_regen

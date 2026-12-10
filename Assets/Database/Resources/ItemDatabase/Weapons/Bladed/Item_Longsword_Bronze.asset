@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e1e6c78387218e045b0c95d0596c57f3, type: 3}
+  m_Name: Item_Longsword_Bronze
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
+  itemId: longsword_bronze
+  displayName: Bronze Longsword
+  description: An old-pattern bronze blade with a gilded guard.
+  icon: {fileID: 21300000, guid: b906fea0feef57a4ab4ae21578cc1c5a, type: 3}
+  worldPrefab: {fileID: 1965760067411244132, guid: 78d565e3918ddb4a28f74fc896d9684c, type: 3}
+  equippedPrefab: {fileID: 1965760067411244132, guid: 78d565e3918ddb4a28f74fc896d9684c, type: 3}
+  appearanceGroup: 
+  appearanceOption: 
+  look:
+  - role: blade
+    material: {fileID: 2100000, guid: d6c28c2f91be2bbc0bc1fe81638ae0d5, type: 2}
+  - role: guard
+    material: {fileID: 2100000, guid: 5fc38bca43ad28027805d2ea4dafbc4f, type: 2}
+  - role: pomel
+    material: {fileID: 2100000, guid: 5fc38bca43ad28027805d2ea4dafbc4f, type: 2}
+  - role: handle
+    material: {fileID: 2100000, guid: 903abc3626522cf76a5b37f47fcaaa84, type: 2}
+  category: {fileID: 11400000, guid: 3a1a0cc2fa1f1d24297bde78aa943866, type: 2}
+  subType: {fileID: 11400000, guid: 75cd0f09c4ebb74ab8337b781be3b5b2, type: 2}
+  gridWidth: 1
+  gridHeight: 3
+  weaponData: {fileID: 11400000, guid: 8a03fa6821bb25d43adb5ffb26dea8b3, type: 2}
+  moveset: {fileID: 0}
+  reach: 1.5
+  stats: []
+  facts:
+  - WieldingLight
+  - WieldingEdge
+  rewards: []
+  rarity: 0
+  maxStackSize: 1
+  tags:
+  - mainwep
+  baseValue: 0
+  dropsOnDeath: 1
+  isTradeable: 1
+  isDestructible: 1
+  authoredUnique: 0
+  attachmentSlots: []
+  provenance: 0
+  maxInWorld: 0
+  transferRule: 0

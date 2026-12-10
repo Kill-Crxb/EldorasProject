@@ -31,7 +31,11 @@ MonoBehaviour:
   overrideDefaults: 0
   customRequiredFacts: []
   customForbiddenFacts: []
-  resourceCosts: []
+  resourceCosts:
+  - resource: {fileID: 11400000, guid: becee4767d3a4ce38e7662c4cf7d13d5, type: 2}
+    cost: 1
+    drain: 0
+    refund: 0
   cooldown: 8
   castTime: 0
   blockDamageReduction: 0.5

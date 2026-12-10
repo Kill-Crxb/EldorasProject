@@ -30,8 +30,6 @@ MonoBehaviour:
   stats:
   - statId: atr.arm_def
     amount: 4
-  - statId: atr.arm_glance
-    amount: 1
   - statId: equip.load
     amount: 6
   rarity: 0

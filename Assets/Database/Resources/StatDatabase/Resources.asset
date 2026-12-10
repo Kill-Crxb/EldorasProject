@@ -37,8 +37,8 @@ MonoBehaviour:
   - id: character.max_movement_charges
     displayName: Max Movement Charges
     shortName: MOV
-    description: Dashes before you must wait for one to return.
-    defaultValue: 3
+    description: Movement abilities before you must wait for one to return.
+    defaultValue: 2
     minValue: 0
     maxValue: 9
   - id: character.max_recovery

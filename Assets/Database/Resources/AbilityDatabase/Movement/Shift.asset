@@ -32,6 +32,10 @@ MonoBehaviour:
   customRequiredFacts: []
   customForbiddenFacts: []
   resourceCosts:
+  - resource: {fileID: 11400000, guid: becee4767d3a4ce38e7662c4cf7d13d5, type: 2}
+    cost: 1
+    drain: 0
+    refund: 0
   - resource: {fileID: 11400000, guid: 0b356d237d3174648bfe5a6b17d544a7, type: 2}
     cost: 5
     drain: 0

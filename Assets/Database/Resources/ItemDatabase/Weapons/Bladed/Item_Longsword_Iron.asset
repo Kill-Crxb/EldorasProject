@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e1e6c78387218e045b0c95d0596c57f3, type: 3}
+  m_Name: Item_Longsword_Iron
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
+  itemId: longsword_iron
+  displayName: Iron Longsword
+  description: A plain iron longsword, a soldier's issue.
+  icon: {fileID: 21300000, guid: b906fea0feef57a4ab4ae21578cc1c5a, type: 3}
+  worldPrefab: {fileID: 1965760067411244132, guid: 78d565e3918ddb4a28f74fc896d9684c, type: 3}
+  equippedPrefab: {fileID: 1965760067411244132, guid: 78d565e3918ddb4a28f74fc896d9684c, type: 3}
+  appearanceGroup: 
+  appearanceOption: 
+  look:
+  - role: blade
+    material: {fileID: 2100000, guid: 15112c60a2f90e08c8b5a205cc029d06, type: 2}
+  - role: guard
+    material: {fileID: 2100000, guid: 37438549a387ca82381923f6e3953ca0, type: 2}
+  - role: pomel
+    material: {fileID: 2100000, guid: 37438549a387ca82381923f6e3953ca0, type: 2}
+  - role: handle
+    material: {fileID: 2100000, guid: 11c59a1c63f257d3e9e73fea9277d243, type: 2}
+  category: {fileID: 11400000, guid: 3a1a0cc2fa1f1d24297bde78aa943866, type: 2}
+  subType: {fileID: 11400000, guid: 75cd0f09c4ebb74ab8337b781be3b5b2, type: 2}
+  gridWidth: 1
+  gridHeight: 3
+  weaponData: {fileID: 11400000, guid: 8a03fa6821bb25d43adb5ffb26dea8b3, type: 2}
+  moveset: {fileID: 0}
+  reach: 1.5
+  stats: []
+  facts:
+  - WieldingLight
+  - WieldingEdge
+  rewards: []
+  rarity: 0
+  maxStackSize: 1
+  tags:
+  - mainwep
+  baseValue: 0
+  dropsOnDeath: 1
+  isTradeable: 1
+  isDestructible: 1
+  authoredUnique: 0
+  attachmentSlots: []
+  provenance: 0
+  maxInWorld: 0
+  transferRule: 0

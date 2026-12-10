@@ -27,7 +27,7 @@ namespace CrabSystem
         {
             "cmb.bonus_damage", "cmb.initiative", "cmb.parry_window", "cmb.block_stamina",
             "cmb.block_advantage", "cmb.guard_pressure", "cmb.strike_arc",
-            "atr.arm_def", "atr.arm_glance", "equip.load",
+            "atr.arm_def", "equip.load",
             "def.deflection", "def.avoidance", "def.toughness",
             "mov.run_speed", "mov.sprint_speed", "character.max_health"
         };
