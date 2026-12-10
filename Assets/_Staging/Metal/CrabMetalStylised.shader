@@ -15,6 +15,9 @@
 //   pattern     on the surface, in object space: Cells (Voronoi edges, the crystal grain of meteoric metal) or
 //               Damascus (noise-warped layers). Etches the colour, cuts the reflection, can glow (HDR).
 //
+// Flat Anime (10 Dec, default 0.85): pulls the look back toward flat anime metal. The reflection mostly gives way
+// to one flat colour, the horizon line fades out, the rim halves and the glint dot goes; the across glint stays.
+//
 // Opaque: writes depth, casts and receives shadows, and the depth passes feed the outline post (_ObjectID) and
 // the occluder cutout, the same as FlatToonTriplanar.
 //
@@ -28,6 +31,7 @@ Shader "Crab/MetalStylised"
     Properties
     {
         _BaseColor ("Metal Tint", Color) = (1, 1, 1, 1)
+        _AnimeFlat ("Flat Anime (0 = shiny reflection, 1 = flat colour + glint)", Range(0, 1)) = 0.9
         _HueJitter ("Seed Hue Jitter (degrees)", Range(0, 30)) = 3
         _ValueJitter ("Seed Brightness Jitter", Range(0, 0.3)) = 0.05
 
@@ -44,25 +48,25 @@ Shader "Crab/MetalStylised"
 
         [Header(Stripes)][Space(4)]
         [HDR] _StripeColor ("Stripe", Color) = (1, 1, 1, 1)
-        _StripeAdd ("Stripe Strength", Range(0, 2)) = 0.6
+        _StripeAdd ("Stripe Strength", Range(0, 2)) = 0.54
         [Enum(Reflection, 0, Across, 1)] _StripeMode ("Stripe Space", Float) = 1
-        _StripeTilt ("Stripe Tilt (degrees)", Range(-90, 90)) = 35
+        _StripeTilt ("Stripe Tilt (degrees)", Range(-90, 90)) = 50
         _StripeScale ("Reflection: Stripe Scale", Range(0.25, 4)) = 1
-        _StripeDensity ("Across: Band Scale (per metre)", Range(0.5, 20)) = 5
-        _StripeSlide ("Across: Travel (metres)", Range(0, 2)) = 0.6
-        _StripeCatch ("Across: Light Catch (reflection . light)", Range(-1, 1)) = 0.55
-        _StripeCatchSoftness ("Across: Light Catch Softness", Range(0.001, 0.5)) = 0.12
+        _StripeDensity ("Across: Band Scale (per metre)", Range(0.5, 20)) = 4.6
+        _StripeSlide ("Across: Travel (metres)", Range(0, 2)) = 0
+        _StripeCatch ("Across: Light Catch (reflection . light)", Range(-1, 1)) = 0
+        _StripeCatchSoftness ("Across: Light Catch Softness", Range(0.001, 0.5)) = 0.5
         _StripeBands ("Bands (start, end, start, end)", Vector) = (0.22, 0.44, 0.51, 0.59)
         _StripeJitter ("Seed Stripe Shift", Range(0, 0.5)) = 0.1
 
         [Header(Rim and Glint)][Space(4)]
         _RimColor ("Rim", Color) = (0.85, 0.9, 1, 1)
-        _RimThreshold ("Rim Position", Range(0, 1)) = 0.7
-        _RimSoftness ("Rim Softness", Range(0.001, 0.2)) = 0.02
+        _RimThreshold ("Rim Position", Range(0, 1)) = 0.304
+        _RimSoftness ("Rim Softness", Range(0.001, 0.2)) = 0.001
         [HDR] _GlintColor ("Glint", Color) = (2, 2, 2, 1)
         _GlintSize ("Glint Size", Range(0, 0.2)) = 0.02
-        _GlintSoftness ("Glint Softness", Range(0.0001, 0.05)) = 0.004
-        _ShadeHighlight ("Highlights in Shade", Range(0, 1)) = 0.35
+        _GlintSoftness ("Glint Softness", Range(0.0001, 0.05)) = 0.0035
+        _ShadeHighlight ("Highlights in Shade", Range(0, 1)) = 0
 
         [Header(Pattern)][Space(4)]
         [KeywordEnum(None, Cells, Damascus)] _Pattern ("Pattern", Float) = 0
@@ -115,6 +119,7 @@ Shader "Crab/MetalStylised"
 
         CBUFFER_START(UnityPerMaterial)
             half4  _BaseColor;
+            half   _AnimeFlat;
             half   _HueJitter;
             half   _ValueJitter;
             half4  _SkyColor;
@@ -303,7 +308,9 @@ Shader "Crab/MetalStylised"
 
                 half overLine = smoothstep(-_HorizonSoftness, _HorizonSoftness, up);
                 half horizonLine = overLine * (1.0h - smoothstep(_HorizonLineWidth - _HorizonSoftness, _HorizonLineWidth + _HorizonSoftness, up));
-                return lerp(environment, _HorizonColor.rgb, horizonLine * step(1e-4h, _HorizonLineWidth));
+                // Flat Anime fades the horizon line out first: it was the busiest part of the look.
+                half lineAmount = step(1e-4h, _HorizonLineWidth) * saturate(1.0h - _AnimeFlat * 2.0h);
+                return lerp(environment, _HorizonColor.rgb, horizonLine * lineAmount);
             }
 
             // The glint (see header). Tilt turns the measuring direction in the view plane; the bands run at right
@@ -351,7 +358,10 @@ Shader "Crab/MetalStylised"
                 half reflectKeep = 1.0h - pattern * _PatternReflect;
 
                 half3 tint = JitterColour(_BaseColor.rgb, metal.seed, _HueJitter, 0.0h, _ValueJitter);
-                half3 albedo = ReflectedEnvironment(reflectionVS) * tint;
+                // Flat Anime: the metal is mostly one flat colour (the sky-at-horizon tone), shaded by the toon
+                // light; a little of the sky / ground split stays (20% at full) so the bevels still read.
+                half3 environment = lerp(ReflectedEnvironment(reflectionVS), _SkyColor.rgb, _AnimeFlat * 0.8h);
+                half3 albedo = environment * tint;
                 albedo *= lerp(half3(1, 1, 1), _PatternColor.rgb, pattern);
 
                 float2 screenUV = GetNormalizedScreenSpaceUV(IN.positionCS);
@@ -412,14 +422,14 @@ Shader "Crab/MetalStylised"
 
                 half facing = 1.0h - saturate(dot(normalWS, viewWS));
                 half rim = smoothstep(_RimThreshold - _RimSoftness, _RimThreshold + _RimSoftness, facing);
-                colour = lerp(colour, _RimColor.rgb * tint, rim * highlight);
+                colour = lerp(colour, _RimColor.rgb * tint, rim * highlight * (1.0h - 0.5h * _AnimeFlat));
 
                 // Main light only, and only where it lands: a glint never shows in shade.
                 half mainLit = saturate(max(max(mainRamp.r, mainRamp.g), mainRamp.b));
                 half halfDot = dot(normalWS, normalize(mainLight.direction + viewWS));
                 half glintEdge = 1.0h - _GlintSize;
                 half glint = smoothstep(glintEdge - _GlintSoftness, glintEdge + _GlintSoftness, halfDot) * step(1e-4h, _GlintSize);
-                colour += glint * mainLit * reflectKeep * _GlintColor.rgb;
+                colour += glint * mainLit * reflectKeep * _GlintColor.rgb * (1.0h - _AnimeFlat);
 
                 colour += pattern * _PatternGlow.rgb;
                 colour = MixFog(colour, IN.fogCoord);

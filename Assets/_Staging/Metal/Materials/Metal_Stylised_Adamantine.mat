@@ -27,10 +27,12 @@ Material:
     m_Ints: []
     m_Floats:
     - _AdditionalLightScale: 0.25
+    - _AnimeFlat: 0.9
     - _Bands: 1
     - _FaceShadowLift: 0.5
     - _GlintSize: 0.02
-    - _GlintSoftness: 0.004
+    - _GlintSoftness: 0.0035
+    - _GroundReach: 0.25
     - _HorizonHeight: 0
     - _HorizonLineWidth: 0.06
     - _HorizonSoftness: 0.02
@@ -46,9 +48,9 @@ Material:
     - _PatternWarp: 1.2
     - _PatternWidth: 0.06
     - _PreviewSeed: 1
-    - _RimSoftness: 0.02
-    - _RimThreshold: 0.7
-    - _ShadeHighlight: 0.35
+    - _RimSoftness: 0.001
+    - _RimThreshold: 0.304
+    - _ShadeHighlight: 0
     - _ShadeSoftness: 0.015
     - _ShadeThreshold: 0
     - _ShadowPosOffset: 0
@@ -56,11 +58,17 @@ Material:
     - _ShadowTexAmount: 0
     - _ShadowTexBlend: 0
     - _ShadowTexSoftness: 0
-    - _StripeAdd: 0.6
+    - _StripeAdd: 0.54
+    - _StripeCatch: 0
+    - _StripeCatchSoftness: 0.5
+    - _StripeDensity: 4.6
     - _StripeJitter: 0.1
+    - _StripeMode: 1
     - _StripeScale: 1
-    - _StripeTilt: 35
+    - _StripeSlide: 0
+    - _StripeTilt: 50
     - _ValueJitter: 0.05
+    - _ViewFlatten: 1
     m_Colors:
     - _BaseColor: {r: 0.72156864, g: 0.9411765, b: 0.8784314, a: 1}
     - _GlintColor: {r: 2, g: 2, b: 2, a: 1}
