@@ -19,5 +19,8 @@ MonoBehaviour:
   viewPrefab: {fileID: 1774300000000002, guid: d87613db5179411491ee2b52f9755f84, type: 3}
   anchor: 3
   sortOrder: 0
+  slotRules:
+  - acceptsTag: movement
+    defaultAbility: {fileID: 11400000, guid: d0f19574843d422cb5c58df4601e9138, type: 2}
   alwaysOn: 1
   defaultActive: 1
