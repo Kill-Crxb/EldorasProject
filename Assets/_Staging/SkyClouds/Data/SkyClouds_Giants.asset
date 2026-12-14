@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d34258d5a5e7ada19894021fa2b6283d, type: 3}
+  m_Name: SkyClouds_Giants
+  m_EditorClassIdentifier: Assembly-CSharp::CrabSystem.SkyCloudProfile
+  look: {fileID: 11400000, guid: 916374e03bde51f3db5cedda93b981dd, type: 2}
+  clouds: 7
+  fieldRadius: 600
+  altitude: 180
+  altitudeSpread: 20
+  wind: {x: 1.5, y: 0, z: 0.5}
+  bodyRadius: {x: 30, y: 42}
+  shapeWeights: {x: 1, y: 4, z: 1, w: 0}
+  bankBodies: {x: 3, y: 5}
+  satellites: {x: 6, y: 12}
+  satelliteSize: {x: 0.35, y: 0.7}
+  overlap: 0.35
+  sink: 0.3
+  wobble: 0.05
+  wobbleSpeed: 0.015
+  breathe: 0.03
+  spinSpeed: {x: 0.3, y: 1.5}
+  dissolveTime: 10
+  dissolveStagger: 0.6
+  fog: 0.25
+  meshSplits: 3
