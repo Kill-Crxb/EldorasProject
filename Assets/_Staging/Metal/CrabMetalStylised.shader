@@ -15,6 +15,18 @@
 //   pattern     on the surface, in object space: Cells (Voronoi edges, the crystal grain of meteoric metal) or
 //               Damascus (noise-warped layers). Etches the colour, cuts the reflection, can glow (HDR).
 //
+// Edge grind (14 Dec; Honed signed off 15 Dec and on by default): a band drawn in from the blade's outline on its flat faces, the honed
+// cutting edge. It is measured in the blade's own space, so it stays on the blade however the sword moves. The
+// shader can't see the outline, so BladeEdgeBake (Tools > Metal > Bake Blade Edge) writes it into the mesh: UV3 =
+// (across, outline low side, outline high side, along) and UV4 = (across axis in object space, 1), all in units of
+// the blade's widest half-width, so Edge Width 0.25 is a quarter of the way to the centre line at the widest point
+// on any blade size or import scale. A mesh without the bake shows no band. The band can lighten or darken the
+// metal (Edge Tint), tip its normal out toward the edge so it catches light as a separate facet (Bevel), boost the
+// glint (Edge Glint), draw a grind line on its inner border, a bright micro edge at the very edge, and wave its
+// border by the seed (Hamon, a katana temper line). The defaults are the Honed take (a lighter band, a third of the
+// way in, hard border). Blade meshes get the bake on import (BladeEdgeImport), so every metal on every blade shows it;
+// guards, pommels and anything else unbaked are untouched.
+//
 // Flat Anime (10 Dec, default 0.85): pulls the look back toward flat anime metal. The reflection mostly gives way
 // to one flat colour, the horizon line fades out, the rim halves and the glint dot goes; the across glint stays.
 //
@@ -58,6 +70,20 @@ Shader "Crab/MetalStylised"
         _StripeCatchSoftness ("Across: Light Catch Softness", Range(0.001, 0.5)) = 0.5
         _StripeBands ("Bands (start, end, start, end)", Vector) = (0.22, 0.44, 0.51, 0.59)
         _StripeJitter ("Seed Stripe Shift", Range(0, 0.5)) = 0.1
+
+        [Header(Edge Grind (needs a baked blade mesh))][Space(4)]
+        [ToggleUI] _EdgeGrind ("Edge Grind", Float) = 1
+        [Enum(Both, 0, One Side, 1, Other Side, 2)] _EdgeSides ("Edges", Float) = 0
+        _EdgeWidth ("Width (of the widest half-width)", Range(0, 1)) = 0.3
+        _EdgeSoftness ("Border Softness", Range(0, 0.1)) = 0
+        [HDR] _EdgeTint ("Edge Tint (multiply, above 1 lightens)", Color) = (1.35, 1.37, 1.4, 1)
+        _EdgeBevel ("Bevel (tips the band's normal to the edge)", Range(0, 2)) = 0
+        _EdgeGlint ("Edge Glint (stripe boost on the band)", Range(0, 4)) = 1
+        [HDR] _EdgeLineColor ("Grind Line / Micro Edge", Color) = (1.4, 1.45, 1.5, 1)
+        _EdgeLineWidth ("Grind Line Width (0 = none)", Range(0, 0.2)) = 0
+        _EdgeMicro ("Micro Edge Width (0 = none)", Range(0, 0.2)) = 0
+        _EdgeWave ("Hamon Wave (0 = straight)", Range(0, 0.3)) = 0
+        _EdgeWaveScale ("Hamon Waves (per half-width)", Range(0.05, 2)) = 0.6
 
         [Header(Rim and Glint)][Space(4)]
         _RimColor ("Rim", Color) = (0.85, 0.9, 1, 1)
@@ -149,6 +175,18 @@ Shader "Crab/MetalStylised"
             half   _GlintSize;
             half   _GlintSoftness;
             half   _ShadeHighlight;
+            half   _EdgeGrind;
+            half   _EdgeSides;
+            half   _EdgeWidth;
+            half   _EdgeSoftness;
+            half4  _EdgeTint;
+            half   _EdgeBevel;
+            half   _EdgeGlint;
+            half4  _EdgeLineColor;
+            half   _EdgeLineWidth;
+            half   _EdgeMicro;
+            half   _EdgeWave;
+            half   _EdgeWaveScale;
             float  _PatternScale;
             half   _PatternWidth;
             float4 _PatternAxis;
@@ -213,6 +251,8 @@ Shader "Crab/MetalStylised"
             {
                 float4 positionOS : POSITION;
                 float3 normalOS   : NORMAL;
+                float4 edgeA      : TEXCOORD3;  // BladeEdgeBake: across, outline low, outline high, along
+                float4 edgeB      : TEXCOORD4;  // BladeEdgeBake: across axis (object space), 1 when baked
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -223,6 +263,8 @@ Shader "Crab/MetalStylised"
                 float3 positionOS : TEXCOORD1;
                 float3 normalWS   : TEXCOORD2;
                 float  fogCoord   : TEXCOORD3;
+                float4 edgeA      : TEXCOORD4;
+                float4 edgeB      : TEXCOORD5;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
                 UNITY_VERTEX_OUTPUT_STEREO
             };
@@ -239,6 +281,8 @@ Shader "Crab/MetalStylised"
                 OUT.positionOS = IN.positionOS.xyz;
                 OUT.normalWS = TransformObjectToWorldNormal(IN.normalOS);
                 OUT.fogCoord = ComputeFogFactor(OUT.positionCS.z);
+                OUT.edgeA = IN.edgeA;
+                OUT.edgeB = IN.edgeB;
                 return OUT;
             }
 
@@ -296,6 +340,51 @@ Shader "Crab/MetalStylised"
                 #endif
             }
 
+            struct EdgeGrindResult
+            {
+                half   band;     // 1 inside the honed band
+                half   grindLine; // the grind line on the band's inner border
+                half   micro;    // the bright micro edge at the very edge
+                float3 outWS;    // from the centre line out to the nearer edge, world space
+            };
+
+            // The edge grind (see header). Distances are in blade half-widths, straight from the bake: the outline's
+            // two sides at this point along the blade, minus where this pixel sits across it.
+            EdgeGrindResult EdgeGrind(float4 edgeA, float4 edgeB, uint seed)
+            {
+                EdgeGrindResult result = (EdgeGrindResult)0;
+                half baked = step(0.5h, dot(edgeB.xyz, edgeB.xyz)) * step(0.5h, _EdgeGrind);
+
+                float toLow = edgeA.x - edgeA.y;
+                float toHigh = edgeA.z - edgeA.x;
+                toLow += step(1.5h, _EdgeSides) * 1e4;                                  // Other Side: low edge off
+                toHigh += step(0.5h, _EdgeSides) * step(_EdgeSides, 1.5h) * 1e4;        // One Side: high edge off
+                float side = toHigh < toLow ? 1.0 : -1.0;
+                float toEdge = min(toLow, toHigh);
+
+                // Hamon: the border wanders by the seed, each edge its own way, two octaves.
+                float width = _EdgeWidth;
+                UNITY_BRANCH
+                if (_EdgeWave > 0.0h)
+                {
+                    float along = edgeA.w * _EdgeWaveScale + GemRand(seed, SLOT_EDGE) * 97.0;
+                    float wave = ValueNoise(float3(along, side * 3.7, 0.5), seed ^ 0x6A6Au) * 0.7
+                               + ValueNoise(float3(along * 2.7, side * 3.7, 4.5), seed ^ 0x3C3Cu) * 0.3;
+                    width += (wave - 0.5) * 2.0 * _EdgeWave;
+                }
+
+                float aa = max(fwidth(toEdge), 1e-5);
+                float soft = max(_EdgeSoftness, aa);
+                result.band = (1.0h - smoothstep(width - soft, width + soft, toEdge)) * baked;
+                result.grindLine = (1.0h - smoothstep(_EdgeLineWidth * 0.5 - aa, _EdgeLineWidth * 0.5 + aa, abs(toEdge - width)))
+                            * step(1e-4h, _EdgeLineWidth) * baked;
+                result.micro = (1.0h - smoothstep(_EdgeMicro - aa, _EdgeMicro + aa, toEdge)) * step(1e-4h, _EdgeMicro) * baked;
+                // Not normalised by the helper: an unbaked mesh has a zero axis, and normalising zero is NaN.
+                float3 outWS = TransformObjectToWorldDir(edgeB.xyz * side, false);
+                result.outWS = outWS * rsqrt(max(dot(outWS, outWS), 1e-8));
+                return result;
+            }
+
             // The reflected view ray against a painted sky and ground, in view space (see header).
             half3 ReflectedEnvironment(float3 reflectionVS)
             {
@@ -347,6 +436,11 @@ Shader "Crab/MetalStylised"
 
                 GemValue metal = ReadGemValue(_PreviewSeed, 0, 0);
                 float3 normalWS = normalize(IN.normalWS);
+
+                EdgeGrindResult edge = EdgeGrind(IN.edgeA, IN.edgeB, metal.seed);
+                // Bevel: the band leans out toward the edge, so it reflects and shades as its own facet.
+                normalWS = normalize(normalWS + edge.outWS * (_EdgeBevel * edge.band));
+
                 float3 viewWS = GetWorldSpaceNormalizeViewDir(IN.positionWS);
                 // Reflect the camera's forward instead of the per-pixel view ray (Flat View): with perspective the ray
                 // tilts down the screen, so a long upright blade swept through the horizon and split light / dark
@@ -363,6 +457,7 @@ Shader "Crab/MetalStylised"
                 half3 environment = lerp(ReflectedEnvironment(reflectionVS), _SkyColor.rgb, _AnimeFlat * 0.8h);
                 half3 albedo = environment * tint;
                 albedo *= lerp(half3(1, 1, 1), _PatternColor.rgb, pattern);
+                albedo *= lerp(half3(1, 1, 1), _EdgeTint.rgb, edge.band);
 
                 float2 screenUV = GetNormalizedScreenSpaceUV(IN.positionCS);
                 half occlusion = 1.0h;
@@ -418,6 +513,7 @@ Shader "Crab/MetalStylised"
                 {
                     stripe *= highlight;
                 }
+                stripe *= lerp(1.0h, _EdgeGlint, edge.band);
                 colour += stripe * _StripeColor.rgb * _StripeAdd;
 
                 half facing = 1.0h - saturate(dot(normalWS, viewWS));
@@ -430,6 +526,10 @@ Shader "Crab/MetalStylised"
                 half glintEdge = 1.0h - _GlintSize;
                 half glint = smoothstep(glintEdge - _GlintSoftness, glintEdge + _GlintSoftness, halfDot) * step(1e-4h, _GlintSize);
                 colour += glint * mainLit * reflectKeep * _GlintColor.rgb * (1.0h - _AnimeFlat);
+
+                // Grind line and micro edge: drawn over the metal, dimmer in shade so they stay part of the blade.
+                half edgeLines = saturate(edge.grindLine + edge.micro);
+                colour = lerp(colour, _EdgeLineColor.rgb * tint * lerp(0.55h, 1.0h, lit), edgeLines);
 
                 colour += pattern * _PatternGlow.rgb;
                 colour = MixFog(colour, IN.fogCoord);

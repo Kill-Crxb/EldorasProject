@@ -40,7 +40,7 @@ Material:
     - _IndirectStrength: 0.3
     - _IsFace: 0
     - _LightColorInfluence: 0
-    - _ObjectID: 0
+    - _ObjectID: 0.097
     - _OccluderCutout: 1
     - _Pattern: 0
     - _PatternReflect: 0.5
