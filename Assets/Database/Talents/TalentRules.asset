@@ -17,8 +17,5 @@ MonoBehaviour:
   levelCap: 30
   keystoneFloor: 30
   trees:
-  - {fileID: 11400000, guid: d8a4077cad9cdb9c390c318d126adeee, type: 2}
-  - {fileID: 11400000, guid: 83200d6ea37e771d9b2c304a9667e6a0, type: 2}
-  knownAtStart:
-  - {fileID: 11400000, guid: d8a4077cad9cdb9c390c318d126adeee, type: 2}
-  - {fileID: 11400000, guid: 83200d6ea37e771d9b2c304a9667e6a0, type: 2}
+  - {fileID: 11400000, guid: b46ef081c12e4f6609b33f8f326711f0, type: 2}
+  knownAtStart: []

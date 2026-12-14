@@ -143,18 +143,18 @@ public abstract class WizardTab : IDashboardTab
         return row;
     }
 
-    private static Label IssueLabel(WizardIssue issue)
+    public static Label IssueLabel(WizardIssue issue)
     {
         var label = new Label((issue.error ? "✗  " : "!  ") + issue.text) { style = { whiteSpace = WhiteSpace.Normal, marginBottom = 3 } };
         label.style.color = issue.error ? new Color(0.9f, 0.45f, 0.35f) : new Color(0.9f, 0.75f, 0.35f);
         return label;
     }
 
-    protected static void Error(List<WizardIssue> issues, string text) => issues.Add(new WizardIssue { error = true, text = text });
+    public static void Error(List<WizardIssue> issues, string text) => issues.Add(new WizardIssue { error = true, text = text });
 
-    protected static void Warn(List<WizardIssue> issues, string text) => issues.Add(new WizardIssue { error = false, text = text });
+    public static void Warn(List<WizardIssue> issues, string text) => issues.Add(new WizardIssue { error = false, text = text });
 
-    protected static VisualElement Row()
+    public static VisualElement Row()
     {
         return new VisualElement { style = { flexDirection = FlexDirection.Row, alignItems = Align.Center, flexWrap = Wrap.Wrap } };
     }
