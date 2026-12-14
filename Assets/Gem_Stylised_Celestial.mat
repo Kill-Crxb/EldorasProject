@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Gem_Stylised_Celestial
+  m_Shader: {fileID: 4800000, guid: f6217b3baf37a2013b62d0b3dfa0f8cf, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: 3000
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _CellScale: 3.9
+    - _Clarity: 1
+    - _ClearMax: 0.226
+    - _ClearMin: 0.204
+    - _ClearScale: 4.17
+    - _GradientDodge: 0.574
+    - _HueJitter: 10
+    - _HueShift: 0.878
+    - _LineAdd: 0.7
+    - _LineDodge: 0.755
+    - _LineScale: 9.05
+    - _LineSmooth: 0.08
+    - _LineThreshold: 0.007
+    - _PreviewSeed: 1
+    - _Saturation: 1
+    - _SoftLight: 0.774
+    - _StripeAdd: 0.8
+    - _StripeCrossAdd: 0.503
+    - _TintStrength: 9
+    m_Colors:
+    - _CellHigh: {r: 1, g: 0, b: 0.9803921, a: 1}
+    - _CellLow: {r: 0.8181815, g: 0, b: 1, a: 1}
+    - _ClearHigh: {r: 0.12499998, g: 1, b: 1, a: 1}
+    - _ClearLow: {r: 0.016, g: 0.29499993, b: 0.72, a: 1}
+    - _FacingHigh: {r: 0, g: 0, b: 0, a: 1}
+    - _FacingLow: {r: 0.7158999, g: 0.21867211, b: 0.735849, a: 1}
+    - _FakeLight: {r: 0, g: -4.191, b: -0.448, a: 0}
+    - _GradientHigh: {r: 0.85775286, g: 0, b: 0.990566, a: 1}
+    - _GradientLow: {r: 0, g: 0, b: 0, a: 1}
+    - _LineColor: {r: 0.69332683, g: 0, b: 1, a: 1}
+    - _StripeColor: {r: 0.9662355, g: 0.6933962, b: 1, a: 1}
+    - _TintColor: {r: 0.874157, g: 0.6556604, b: 1, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

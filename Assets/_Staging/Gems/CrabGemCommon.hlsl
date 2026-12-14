@@ -43,6 +43,8 @@ float3 SeededVector(uint seed, uint slot)
 #define SLOT_SPARKLE 30u
 #define SLOT_STRIPE  40u  // Crab/MetalStylised: stripe shift
 #define SLOT_PATTERN 41u  // Crab/MetalStylised: pattern offset (SeededVector, 41-43)
+#define SLOT_EDGE    44u  // Crab/MetalStylised: edge grind wave offset
+#define SLOT_CONSTELLATION 50u  // Crab/GemStylised: constellation plane (50-52), walk (53-55), stars (60 on, 3 each)
 
 struct GemValue
 {

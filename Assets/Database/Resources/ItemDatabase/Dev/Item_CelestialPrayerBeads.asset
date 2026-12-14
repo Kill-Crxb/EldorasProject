@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e1e6c78387218e045b0c95d0596c57f3, type: 3}
+  m_Name: Item_CelestialPrayerBeads
+  m_EditorClassIdentifier: CrabSystem::CrabSystem.ItemDefinition
+  itemId: celestial_prayer_beads
+  displayName: Celestial Prayer Beads
+  description: A dev item. Spawns and places NPCs.
+  icon: {fileID: 0}
+  worldPrefab: {fileID: 0}
+  equippedPrefab: {fileID: 808583405944630524, guid: 1c22f29d8f0c32460a962e324eb41127, type: 3}
+  appearanceGroup: 
+  appearanceOption: 
+  look: []
+  category: {fileID: 11400000, guid: 3bb641c0f1429924c9a766d72d4ee159, type: 2}
+  subType: {fileID: 0}
+  gridWidth: 1
+  gridHeight: 1
+  weaponData: {fileID: 0}
+  moveset: {fileID: 0}
+  reach: 1.5
+  stats: []
+  facts: []
+  rewards: []
+  rarity: 4
+  maxStackSize: 1
+  tags:
+  - DevItem
+  baseValue: 0
+  dropsOnDeath: 0
+  isTradeable: 0
+  isDestructible: 0
+  authoredUnique: 1
+  attachmentSlots: []
+  provenance: 1
+  maxInWorld: 1
+  transferRule: 0

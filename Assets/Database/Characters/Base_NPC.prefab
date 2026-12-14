@@ -125,7 +125,6 @@ MonoBehaviour:
   onlyDetectHostiles: 1
   enableMemory: 1
   memoryDuration: 5
-  debugMode: 0
   drawGizmos: 1
 --- !u!114 &8407493876981900280
 MonoBehaviour:

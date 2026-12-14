@@ -658,6 +658,50 @@ Transform:
   - {fileID: 4883396468290595015}
   m_Father: {fileID: 595179210455294642}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1080426645274203876
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 144790009609909003}
+  - component: {fileID: 8530424658439946288}
+  m_Layer: 8
+  m_Name: StatScaling
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &144790009609909003
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1080426645274203876}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8373627434070198267}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8530424658439946288
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1080426645274203876}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62786139a54e1d5a4b509fc5c5cf0869, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CrabSystem.StatScalingModule
 --- !u!1 &1505326143832326232
 GameObject:
   m_ObjectHideFlags: 0
@@ -824,6 +868,8 @@ Transform:
   - {fileID: 8746065133038839411}
   - {fileID: 6706084337931372190}
   - {fileID: 1690026879028189545}
+  - {fileID: 6080275268937341680}
+  - {fileID: 144790009609909003}
   m_Father: {fileID: 505027778239189661}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &7834155014174466237
@@ -1457,6 +1503,51 @@ MonoBehaviour:
   Channel: 0
   MMChannelDefinition: {fileID: 0}
   CooldownBetweenShakes: 0
+--- !u!1 &2023433520243807672
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6080275268937341680}
+  - component: {fileID: 5532424192223522696}
+  m_Layer: 0
+  m_Name: Possession
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6080275268937341680
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2023433520243807672}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8373627434070198267}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5532424192223522696
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2023433520243807672}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb4ace0aa057e91abb2a5f1450aa41da, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CrabSystem::CrabSystem.PossessionModule
+  isEnabled: 1
 --- !u!1 &2039307296662157709
 GameObject:
   m_ObjectHideFlags: 0
@@ -1997,6 +2088,15 @@ MonoBehaviour:
       stackCount: 1
       durability: 100
       isBound: 0
+      craft:
+        materialId: 
+        materialGrade: 0
+        quality: 0
+        latentRank: 0
+        imbue: 0
+        crafterId: 
+        steps: []
+        attachments: []
       itemWidth: 1
       itemHeight: 2
       gridX: -1
@@ -3455,6 +3555,15 @@ MonoBehaviour:
     kickFootRaise: 0.3
     touchReach: 0.9
     touchLead: 0.15
+    wallStride: 1.6
+    wallPlantShare: 0.4
+    wallStepHeight: 0.3
+    wallStepLead: 0.25
+    wallStepReach: 0.8
+    wallRunArms: 0.35
+    upStride: 0.8
+    upReachSpeed: 2.5
+    upReachHeight: 0.35
     airArms: 1
     riseHand: {x: 0.12, y: -0.25, z: 0.3}
     fallHand: {x: 0.42, y: 0.05, z: 0.08}

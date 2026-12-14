@@ -19,6 +19,13 @@
 // Per gem: the seed (GemLook) moves every Voronoi so no two match. Per gem type (one material each,
 // GemSetupTool): Hue Shift and Saturation turn the blue design into the type's colour.
 //
+// Constellation (optional): a figure of stars joined by lines, floating inside the stone, with star dust on
+// shells behind it and a dark core. Like Crab/PortalWindow's star layers it sits at real depth: every star and
+// line is found where the view ray passes it, so the figure turns and slides as the camera moves. It needs each
+// stone's centre and radius in uv1 (xyz centre, w radius, object space) and its index in uv2.x, which a baked
+// mesh carries, with uv2.y = 1 as its flag (PrayerBeadsBuilder bakes the Celestial Prayer Beads, one stone per
+// bead); any other mesh shows none. Sizes are in stone radii, so big and small stones match.
+//
 // Unity 6 / URP 17.
 
 Shader "Crab/GemStylised"
@@ -63,6 +70,25 @@ Shader "Crab/GemStylised"
         _ClearScale ("Clear Cell Scale", Float) = 4.9
         _ClearMin ("Clear Amount Min", Range(0, 1)) = 0.098
         _ClearMax ("Clear Amount Max", Range(0, 1)) = 0.772
+
+        [Header(Constellation (needs a baked mesh, see top))][Space(4)]
+        [HDR] _ConStarColor ("Star", Color) = (2.6, 2.3, 1.7, 1)
+        [HDR] _ConLineColor ("Line", Color) = (1.1, 0.9, 2.0, 1)
+        [IntRange] _ConStarCount ("Stars", Range(3, 8)) = 6
+        _ConSpread ("Spread (stone radii)", Range(0.1, 0.9)) = 0.55
+        _ConStep ("Step Between Stars", Range(0.05, 0.8)) = 0.32
+        _ConLift ("Depth Wobble", Range(0, 0.6)) = 0.25
+        _ConStarSize ("Star Size", Range(0.01, 0.3)) = 0.1
+        _ConLineWidth ("Line Width", Range(0.005, 0.15)) = 0.04
+        _ConTwinkle ("Twinkle", Range(0, 1)) = 0.35
+        [HDR] _ConDustColor ("Dust", Color) = (1.2, 1.1, 1.7, 1)
+        [IntRange] _ConDustLayers ("Dust Shells", Range(0, 6)) = 3
+        _ConDustScale ("Dust Cells (per stone radius)", Float) = 9
+        _ConDustDensity ("Dust Density", Range(0, 1)) = 0.3
+        _ConDustSize ("Dust Size", Range(0.01, 0.5)) = 0.14
+        _ConVoidColor ("Core", Color) = (0.03, 0, 0.08, 1)
+        _ConVoidRadius ("Core Radius (stone radii)", Range(0.1, 1)) = 0.7
+        _ConVoidStrength ("Core Darkening", Range(0, 1)) = 0.6
 
         [Header(Preview (renderer without GemLook))][Space(4)]
         _PreviewSeed ("Seed", Float) = 1
@@ -112,6 +138,23 @@ Shader "Crab/GemStylised"
             float _ClearScale;
             half  _ClearMin;
             half  _ClearMax;
+            half4 _ConStarColor;
+            half4 _ConLineColor;
+            float _ConStarCount;
+            float _ConSpread;
+            float _ConStep;
+            float _ConLift;
+            float _ConStarSize;
+            float _ConLineWidth;
+            half  _ConTwinkle;
+            half4 _ConDustColor;
+            float _ConDustLayers;
+            float _ConDustScale;
+            float _ConDustDensity;
+            float _ConDustSize;
+            half4 _ConVoidColor;
+            float _ConVoidRadius;
+            half  _ConVoidStrength;
             float _PreviewSeed;
         CBUFFER_END
 
@@ -119,6 +162,8 @@ Shader "Crab/GemStylised"
         {
             float4 positionOS : POSITION;
             float3 normalOS   : NORMAL;
+            float4 stone      : TEXCOORD1;  // constellation: centre xyz, radius w (object space)
+            float2 stoneIndex : TEXCOORD2;  // constellation: x = which stone, y = 1 on a baked mesh
         };
 
         struct Varyings
@@ -130,6 +175,8 @@ Shader "Crab/GemStylised"
             float3 normalWS   : TEXCOORD3;
             float3 cameraPos  : TEXCOORD4;
             half   fog        : TEXCOORD5;
+            float4 stone      : TEXCOORD6;
+            float2 stoneIndex : TEXCOORD7;
         };
 
         // Unity (x, y, z) → Blender (x, z, y): Blender is Z up.
@@ -260,7 +307,107 @@ Shader "Crab/GemStylised"
             float3 centreWS = TransformObjectToWorld(float3(0, 0, 0));
             OUT.cameraPos = TransformWorldToView(OUT.positionWS) - TransformWorldToView(centreWS);
             OUT.fog = ComputeFogFactor(OUT.positionCS.z);
+            OUT.stone = IN.stone;
+            OUT.stoneIndex = IN.stoneIndex;
             return OUT;
+        }
+
+        // How close the view ray comes to p, ahead of its start only.
+        float RayPointDistance(float3 origin, float3 dir, float3 p)
+        {
+            float t = max(dot(p - origin, dir), 0.0);
+            return length(origin + dir * t - p);
+        }
+
+        // How close the view ray comes to the segment a..b (dir is unit length).
+        float RaySegmentDistance(float3 origin, float3 dir, float3 a, float3 b)
+        {
+            float3 ab = b - a;
+            float3 toA = a - origin;
+            float along = dot(dir, ab);
+            float denom = dot(ab, ab) - along * along;
+            float s = saturate((along * dot(toA, dir) - dot(toA, ab)) / max(denom, 1e-6));
+            return RayPointDistance(origin, dir, a + ab * s);
+        }
+
+        // Where the ray first enters a sphere of this radius about the stone's centre; w = 1 on a hit ahead.
+        float4 ShellHit(float3 origin, float3 dir, float radius)
+        {
+            float b = dot(origin, dir);
+            float disc = b * b - dot(origin, origin) + radius * radius;
+            float t = -b - sqrt(max(disc, 0.0));
+            float hit = step(0.0, disc) * step(0.0, t);
+            return float4(origin + dir * t, hit);
+        }
+
+        // One dust star per cell at a hashed spot, read on a shell inside the stone; most cells stay empty.
+        half DustStar(float3 p, uint seed, uint layer)
+        {
+            int3 cell = (int3)floor(p);
+            uint layerSeed = seed ^ GemHash(layer + 7u);
+            float3 spot = float3(GemRand3(layerSeed, cell), GemRand3(layerSeed ^ 0x1111u, cell), GemRand3(layerSeed ^ 0x2222u, cell));
+            float pick = GemRand3(layerSeed ^ 0x3333u, cell);
+            half star = 1.0 - smoothstep(0.0, _ConDustSize * (0.4 + pick), length(frac(p) - spot));
+            return star * step(1.0 - _ConDustDensity, pick);
+        }
+
+        // The constellation seen through one stone. Works in stone radii about the stone's centre.
+        half3 Constellation(half3 colour, float3 positionOS, float4 stone, float2 stoneIndex, uint gemSeed)
+        {
+            // A missing uv channel can read as (0,0,0,1), so the flag is uv2.y, not the radius.
+            float on = step(0.5, stoneIndex.y) * step(1e-5, stone.w);
+            float3 cameraOS = TransformWorldToObject(GetCameraPositionWS());
+            float3 dir = normalize(positionOS - cameraOS);
+            float3 origin = (positionOS - stone.xyz) / max(stone.w, 1e-5);
+            uint seed = gemSeed ^ GemHash((uint)stoneIndex.x + 101u);
+
+            // The figure lies roughly on a plane through the centre, tilted per stone.
+            float3 normal = normalize(SeededVector(seed, SLOT_CONSTELLATION) + float3(0.0, 1e-3, 0.0));
+            float3 side = normalize(cross(normal, abs(normal.y) < 0.9 ? float3(0, 1, 0) : float3(1, 0, 0)));
+            float3 up = cross(normal, side);
+
+            // Core: darker the longer the ray runs through it, so the stars read against the bright body.
+            float4 core = ShellHit(origin, dir, _ConVoidRadius);
+            float b = dot(origin, dir);
+            float chord = 2.0 * sqrt(max(b * b - dot(origin, origin) + _ConVoidRadius * _ConVoidRadius, 0.0)) * core.w;
+            half3 lit = lerp(colour, _ConVoidColor.rgb, saturate(chord / (2.0 * _ConVoidRadius)) * _ConVoidStrength);
+
+            // Dust on shells at depth, nearest first, dimmer further in.
+            half dust = 0.0;
+            for (int layer = 0; layer < (int)_ConDustLayers; layer++)
+            {
+                float f = (layer + 0.5) / max(_ConDustLayers, 1.0);
+                float4 shell = ShellHit(origin, dir, lerp(0.95, 0.35, f));
+                dust += DustStar(shell.xyz * _ConDustScale, seed, (uint)layer) * shell.w * lerp(1.0, 0.4, f);
+            }
+            lit += _ConDustColor.rgb * dust;
+
+            // A random walk of stars, each joined to the last: what reads as a constellation.
+            float2 walk = (float2(GemRand(seed, SLOT_CONSTELLATION + 3u), GemRand(seed, SLOT_CONSTELLATION + 4u)) - 0.5) * _ConSpread;
+            float heading = GemRand(seed, SLOT_CONSTELLATION + 5u) * TWO_PI;
+            float3 previous = 0.0;
+            half stars = 0.0;
+            half lines = 0.0;
+            for (int k = 0; k < (int)_ConStarCount; k++)
+            {
+                uint slot = SLOT_CONSTELLATION + 10u + (uint)k * 3u;
+                heading += (GemRand(seed, slot) - 0.5) * 2.4;
+                walk += float2(cos(heading), sin(heading)) * _ConStep * step(0.5, k);
+                walk *= min(1.0, _ConSpread / max(length(walk), 1e-4));
+                float3 star = side * walk.x + up * walk.y + normal * (GemRand(seed, slot + 1u) - 0.5) * _ConLift;
+                previous = k == 0 ? star : previous;
+
+                float pick = GemRand(seed, slot + 2u);
+                half twinkle = 1.0 - _ConTwinkle * (0.5 + 0.5 * sin(_Time.y * (1.5 + pick * 3.0) + pick * 40.0));
+                float d = RayPointDistance(origin, dir, star);
+                half glow = 1.0 - smoothstep(0.0, _ConStarSize, d) + 0.25 * exp(-d / (_ConStarSize * 3.0));
+                stars += glow * lerp(0.55, 1.0, pick) * twinkle;
+
+                lines = max(lines, 1.0 - smoothstep(0.0, _ConLineWidth, RaySegmentDistance(origin, dir, previous, star)));
+                previous = star;
+            }
+            lit += _ConLineColor.rgb * lines * 0.6 + _ConStarColor.rgb * stars;
+            return lerp(colour, lit, on);
         }
 
         half4 StylisedFragment(Varyings IN) : SV_Target
@@ -324,6 +471,9 @@ Shader "Crab/GemStylised"
             hsv.x = frac(hsv.x + _HueShift + (GemRand(gem.seed, SLOT_HUE) - 0.5) * _HueJitter / 180.0);
             hsv.y = saturate(hsv.y * _Saturation);
             colour = HsvToRgb(hsv);
+
+            // After the hue: the stars keep their own colours.
+            colour = Constellation(colour, IN.positionOS, IN.stone, IN.stoneIndex, gem.seed);
 
             // Mix shader: emission × (1 − amount) over the background × tint × amount. Premultiplied
             // blend; the tint is averaged to one transmission value.
