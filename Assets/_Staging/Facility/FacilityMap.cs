@@ -7,7 +7,11 @@ using UnityEngine.UIElements;
 // with row 1 at the bottom like a chessboard. Each Bay is a block of its colour over its cells, with its name and
 // range (Arena A2, Grove A1–C3). A ghost outlines where a new Bay would go, white if it fits and red if not.
 // UI Toolkit, so the dashboard shows it now and an in-game GM panel can later.
-// One click handler on the whole map works out the cell; everything drawn on it ignores the pointer.
+// One pointer handler on the whole map works out the cell; everything drawn on it ignores the pointer. Press picks a
+// cell; holding and moving drags from it (Dragging each time the cell under the pointer changes, Dropped on release),
+// and the owner decides what a drag means. Cells off the map are reported too, so the owner can show a red ghost.
+// The map takes keyboard focus when clicked and passes keys on (KeyPressed). The owner can supply each Bay's colour
+// and caption (for groups, hidden and locked Bays) and an aim cell, marked with a small square.
 
 namespace CrabSystem
 {
@@ -23,10 +27,22 @@ namespace CrabSystem
         static readonly Color TextColour = new Color(0.08f, 0.08f, 0.08f);
         static readonly Color GhostColour = new Color(1f, 1f, 1f, 0.25f);
         static readonly Color BlockedColour = new Color(1f, 0.2f, 0.2f, 0.35f);
+        static readonly Color AimColour = new Color(1f, 0.85f, 0.2f);
+        const float AimPixels = 12f;
 
         private Vector2Int size;
+        private Vector2Int pressCell;
+        private Vector2Int dragCell;
+        private bool dragging;
 
         public event Action<Vector2Int> CellClicked;
+        public event Action<Vector2Int, Vector2Int> Dragging;
+        public event Action<Vector2Int, Vector2Int> Dropped;
+        public event Action<KeyCode, EventModifiers> KeyPressed;
+
+        public Func<BaySlot, Color> Colour = slot => slot.bay.colour;
+        public Func<BaySlot, string> Caption = slot => $"{slot.bay.displayName}\n{RangeName(slot.Cells)}";
+        public Vector2Int? Aim;
 
         public static string CellName(Vector2Int cell) => $"{(char)('A' + cell.x)}{cell.y + 1}";
 
@@ -36,6 +52,10 @@ namespace CrabSystem
         public FacilityMap()
         {
             RegisterCallback<PointerDownEvent>(OnPointerDown);
+            RegisterCallback<PointerMoveEvent>(OnPointerMove);
+            RegisterCallback<PointerUpEvent>(OnPointerUp);
+            RegisterCallback<KeyDownEvent>(OnKeyDown);
+            focusable = true;
         }
 
         public void Show(Vector2Int mapSize, IReadOnlyList<BaySlot> slots, Vector2Int picked, RectInt ghost = default, bool ghostFits = true)
@@ -56,8 +76,20 @@ namespace CrabSystem
             foreach (BaySlot slot in slots)
             {
                 if (slot.bay == null) continue;
-                VisualElement block = Block(slot.Cells, slot.bay.colour);
-                block.Add(Label($"{slot.bay.displayName}\n{RangeName(slot.Cells)}", TextColour));
+                VisualElement block = Block(slot.Cells, Colour(slot));
+                block.Add(Label(Caption(slot), TextColour));
+            }
+
+            if (Aim.HasValue && OnMap(Aim.Value))
+            {
+                var aim = new VisualElement { pickingMode = PickingMode.Ignore };
+                aim.style.position = Position.Absolute;
+                aim.style.left = Left(Aim.Value.x) + 4f;
+                aim.style.top = Top(Aim.Value.y + 1) + CellPixels - AimPixels - 4f;
+                aim.style.width = AimPixels;
+                aim.style.height = AimPixels;
+                aim.style.backgroundColor = AimColour;
+                Add(aim);
             }
 
             if (ghost.width > 0) SetBorder(Block(ghost, ghostFits ? GhostColour : BlockedColour), 2f, Color.white);
@@ -117,13 +149,53 @@ namespace CrabSystem
             element.style.borderBottomColor = colour;
         }
 
+        Vector2Int CellAt(Vector2 local)
+        {
+            int x = Mathf.FloorToInt((local.x - HeaderPixels) / CellPixels);
+            int row = Mathf.FloorToInt((local.y - HeaderPixels) / CellPixels);
+            return new Vector2Int(x, size.y - 1 - row);
+        }
+
+        bool OnMap(Vector2Int cell) => cell.x >= 0 && cell.y >= 0 && cell.x < size.x && cell.y < size.y;
+
         void OnPointerDown(PointerDownEvent evt)
         {
-            int x = Mathf.FloorToInt((evt.localPosition.x - HeaderPixels) / CellPixels);
-            int row = Mathf.FloorToInt((evt.localPosition.y - HeaderPixels) / CellPixels);
-            var cell = new Vector2Int(x, size.y - 1 - row);
-            if (x < 0 || row < 0 || x >= size.x || row >= size.y) return;
+            if (evt.button != 0) return;
+            Vector2Int cell = CellAt(evt.localPosition);
+            if (!OnMap(cell)) return;
+
+            pressCell = cell;
+            dragCell = cell;
+            dragging = false;
+            Focus();
+            this.CapturePointer(evt.pointerId);
             CellClicked?.Invoke(cell);
+        }
+
+        void OnPointerMove(PointerMoveEvent evt)
+        {
+            if (!this.HasPointerCapture(evt.pointerId)) return;
+            Vector2Int cell = CellAt(evt.localPosition);
+            if (cell == dragCell) return;
+
+            dragCell = cell;
+            dragging = true;
+            Dragging?.Invoke(pressCell, cell);
+        }
+
+        void OnPointerUp(PointerUpEvent evt)
+        {
+            if (!this.HasPointerCapture(evt.pointerId)) return;
+            this.ReleasePointer(evt.pointerId);
+            if (dragging) Dropped?.Invoke(pressCell, dragCell);
+            dragging = false;
+        }
+
+        void OnKeyDown(KeyDownEvent evt)
+        {
+            if (evt.keyCode == KeyCode.None) return;
+            KeyPressed?.Invoke(evt.keyCode, evt.modifiers);
+            evt.StopPropagation();
         }
     }
 }

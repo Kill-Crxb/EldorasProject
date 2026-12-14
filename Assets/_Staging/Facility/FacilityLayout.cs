@@ -20,9 +20,24 @@ namespace CrabSystem
         [Tooltip("Quarter turns clockwise. A Bay holding a Terrain must stay at 0: Unity terrain can't rotate.")]
         [Range(0, 3)] public int turns;
 
+        [Tooltip("Locked Bays can't be moved, turned, swapped, shelved or removed from the Facility tools.")]
+        public bool locked;
+
+        [Tooltip("Hidden Bays keep their cells but are switched off in the scene, contents and all.")]
+        public bool hidden;
+
         public RectInt Cells => new RectInt(cell, (turns & 1) == 1 ? new Vector2Int(bay.span.y, bay.span.x) : bay.span);
 
-        public BaySlot Copy() => new BaySlot { bay = bay, cell = cell, turns = turns };
+        public BaySlot Copy() => new BaySlot { bay = bay, cell = cell, turns = turns, locked = locked, hidden = hidden };
+    }
+
+    // A named arrangement of the map and shelf, kept on the layout so it can be loaded back.
+    [Serializable]
+    public class SavedLayout
+    {
+        public string name;
+        public List<BaySlot> slots = new List<BaySlot>();
+        public List<BaySlot> shelf = new List<BaySlot>();
     }
 
     [CreateAssetMenu(menuName = "CrabSystem/Facility/Facility Layout")]
@@ -43,8 +58,12 @@ namespace CrabSystem
         [Tooltip("Whole metres above the walkway that pieces may claim, for towers and the like.")]
         [Min(0)] public int headroom = 30;
 
+        [Tooltip("Rims and walkways. Generated pieces carry UVs in metres, so set Base Map tiling to 1 / metres per texture tile.")]
         public Material wallMaterial;
+        [Tooltip("Bay floor slabs.")]
         public Material floorMaterial;
+        [Tooltip("Ramp lanes and landings. Empty uses the floor material.")]
+        public Material rampMaterial;
 
         [Tooltip("Given to every terrain Bay's Terrain, so they start in the toon look.")]
         public Material terrainMaterial;
@@ -52,6 +71,14 @@ namespace CrabSystem
         [Tooltip("Layer the rims go on. StaticProp blocks strikes and line of sight.")]
         public string wallLayer = CrabLayers.StaticProp;
 
+        [Tooltip("Where Build X Bay menus look for a free spot: the free spot nearest this cell wins.")]
+        public Vector2Int aim;
+
         public List<BaySlot> slots = new List<BaySlot>();
+
+        [Tooltip("Bays taken off the map but kept, ready to place again. They hold no cells.")]
+        public List<BaySlot> shelf = new List<BaySlot>();
+
+        public List<SavedLayout> saved = new List<SavedLayout>();
     }
 }

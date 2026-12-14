@@ -12,28 +12,127 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a27d42a8c4fab1491b6ac93ef959ecc2, type: 3}
   m_Name: FacilityLayout_Zoo
   m_EditorClassIdentifier: Assembly-CSharp::CrabSystem.FacilityLayout
-  mapSize: {x: 20, y: 20}
+  mapSize: {x: 15, y: 20}
   cellSize: 20
   floorHeight: 1
   rimWidth: 2
   headroom: 30
-  wallMaterial: {fileID: 2100000, guid: 3c8d7fc203a5d7841a3b08c0d090f658, type: 2}
-  floorMaterial: {fileID: 2100000, guid: c7f809db615f72e5785bb017eaf3b6cb, type: 2}
+  wallMaterial: {fileID: 2100000, guid: 62d07418c9ddb3a2da9daed456d74753, type: 2}
+  floorMaterial: {fileID: 2100000, guid: 848c84e6bdc3b80669e75cbd063b288f, type: 2}
+  rampMaterial: {fileID: 2100000, guid: bb6ccfa9b2e3a7e989aed538a1d5745e, type: 2}
   terrainMaterial: {fileID: 2100000, guid: 7132d4b9eb616c0c6a738329d8a1965c, type: 2}
   wallLayer: StaticProp
+  aim: {x: 0, y: 0}
   slots:
-  - bay: {fileID: 11400000, guid: a35e1be3575785da38ad3ec0f474ca03, type: 2}
-    cell: {x: 0, y: 1}
+  - bay: {fileID: 11400000, guid: a8125a02f9b8171019670e5ba60c1f27, type: 2}
+    cell: {x: 11, y: 18}
     turns: 0
-  - bay: {fileID: 11400000, guid: 27a5e11e27de3ca97b6f9d56b44970de, type: 2}
-    cell: {x: 10, y: 3}
+    locked: 0
+    hidden: 0
+  - bay: {fileID: 11400000, guid: c935fa64c1aa41ce7a39783572384da0, type: 2}
+    cell: {x: 13, y: 18}
     turns: 0
-  - bay: {fileID: 11400000, guid: 6103426d2c24ba1bd9b4f81236784dcb, type: 2}
-    cell: {x: 10, y: 1}
+    locked: 0
+    hidden: 0
+  - bay: {fileID: 11400000, guid: d08df932c7645546fa5f3bfad7ec0447, type: 2}
+    cell: {x: 11, y: 2}
     turns: 0
-  - bay: {fileID: 11400000, guid: fb6afd325172b9a7ba721f1720c27702, type: 2}
-    cell: {x: 14, y: 5}
-    turns: 0
+    locked: 0
+    hidden: 0
   - bay: {fileID: 11400000, guid: d083adb87cd9bb9ca832f5f594ebeb33, type: 2}
-    cell: {x: 12, y: 1}
+    cell: {x: 9, y: 9}
     turns: 0
+    locked: 0
+    hidden: 0
+  - bay: {fileID: 11400000, guid: 6103426d2c24ba1bd9b4f81236784dcb, type: 2}
+    cell: {x: 7, y: 9}
+    turns: 0
+    locked: 0
+    hidden: 0
+  - bay: {fileID: 11400000, guid: 47c2bb3acc75d69258d6d3994037b83e, type: 2}
+    cell: {x: 11, y: 12}
+    turns: 0
+    locked: 0
+    hidden: 0
+  - bay: {fileID: 11400000, guid: c46aa499d650aa90bab2645bc6e8c686, type: 2}
+    cell: {x: 13, y: 12}
+    turns: 0
+    locked: 0
+    hidden: 0
+  - bay: {fileID: 11400000, guid: e16ed303ebb804785aec775a2d19fa18, type: 2}
+    cell: {x: 9, y: 0}
+    turns: 0
+    locked: 0
+    hidden: 0
+  - bay: {fileID: 11400000, guid: 1eb498b8a07acd2e2a76c7039f0c6dd9, type: 2}
+    cell: {x: 13, y: 10}
+    turns: 0
+    locked: 0
+    hidden: 0
+  - bay: {fileID: 11400000, guid: 8b80fa0da66cae017842d34c3c69718c, type: 2}
+    cell: {x: 11, y: 10}
+    turns: 0
+    locked: 0
+    hidden: 0
+  - bay: {fileID: 11400000, guid: 0e63cb91b9d06f442b3be99f0967fda9, type: 2}
+    cell: {x: 13, y: 16}
+    turns: 0
+    locked: 0
+    hidden: 0
+  - bay: {fileID: 11400000, guid: d8d95e40881cccc22b084367dbea513f, type: 2}
+    cell: {x: 11, y: 16}
+    turns: 0
+    locked: 0
+    hidden: 0
+  - bay: {fileID: 11400000, guid: faf064d0163cbb01fb557b98a5eabe02, type: 2}
+    cell: {x: 13, y: 0}
+    turns: 0
+    locked: 0
+    hidden: 0
+  - bay: {fileID: 11400000, guid: 5f9e22ba16a4048c790081220a7615ab, type: 2}
+    cell: {x: 13, y: 2}
+    turns: 0
+    locked: 0
+    hidden: 0
+  - bay: {fileID: 11400000, guid: 8527ea7fe9be94ff58aa2c3eb397a249, type: 2}
+    cell: {x: 13, y: 4}
+    turns: 0
+    locked: 0
+    hidden: 0
+  - bay: {fileID: 11400000, guid: a0c3206003462f9b99ba8225f1c11f72, type: 2}
+    cell: {x: 13, y: 6}
+    turns: 0
+    locked: 0
+    hidden: 0
+  - bay: {fileID: 11400000, guid: 342f957a3a817a1e49fa076045433fae, type: 2}
+    cell: {x: 13, y: 8}
+    turns: 0
+    locked: 0
+    hidden: 0
+  - bay: {fileID: 11400000, guid: 621a4cb3b06284b74941ecc8fe71dcd9, type: 2}
+    cell: {x: 11, y: 6}
+    turns: 0
+    locked: 0
+    hidden: 0
+  - bay: {fileID: 11400000, guid: 11841207d54741976928050970c4699c, type: 2}
+    cell: {x: 11, y: 8}
+    turns: 0
+    locked: 0
+    hidden: 0
+  - bay: {fileID: 11400000, guid: c67d42a89b387ae8eb669eb5797dfaf2, type: 2}
+    cell: {x: 11, y: 4}
+    turns: 0
+    locked: 0
+    hidden: 0
+  - bay: {fileID: 11400000, guid: 44ecfcdf2bb3504db8fc313c3880a167, type: 2}
+    cell: {x: 10, y: 8}
+    turns: 0
+    locked: 0
+    hidden: 0
+  shelf:
+  - bay: {fileID: 11400000, guid: 44ecfcdf2bb3504db8fc313c3880a167, type: 2}
+    cell: {x: 10, y: 8}
+    turns: 0
+    locked: 0
+    hidden: 0
+  saved: []

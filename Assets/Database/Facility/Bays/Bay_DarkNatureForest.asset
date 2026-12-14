@@ -16,9 +16,9 @@ MonoBehaviour:
   displayName: DarkNatureForest
   tests: 
   span: {x: 10, y: 10}
-  depth: 100
+  depth: 25
   ramp: 0
   terrain: 1
-  terrainHeight: 100
+  terrainHeight: 25
   colour: {r: 0.6, g: 0.7, b: 0.85, a: 1}
   prefab: {fileID: 2339827955202597021, guid: de983a217fafaed0db4f269599dcfad2, type: 3}

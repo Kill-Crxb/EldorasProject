@@ -6,8 +6,9 @@ using UnityEngine;
 // walkway is local y = 0 and each Bay sinks to its own depth below it.
 //
 // Slots are the live copy of the layout. Build resets them from the layout and applies them. Apply only changes what
-// differs: a Bay whose slot still matches stays as it is, contents and all; Bays with no slot are removed, and slots
-// with no Bay are spawned. RebuildAll sets every Bay up again (for rim, cell or material changes) without
+// differs: a Bay whose slot still matches stays as it is, contents and all; a Bay whose slot moved or turned is
+// repositioned, contents and all; Bays with no slot are removed, and slots with no Bay are spawned. A hidden slot keeps
+// its cells and its Bay, switched off. RebuildAll sets every Bay up again (for rim, cell or material changes) without
 // replacing any. In edit mode Bays are linked prefab instances, so a Bay dressed in the scene can be saved back to
 // its prefab. ExecuteAlways only so the Bays' unsaved generated parts come back when the scene opens.
 
@@ -93,16 +94,24 @@ namespace CrabSystem
 
             ResetOwners();
             var kept = new bool[Slots.Count];
+            var matches = new int[placed.Count];
+            for (int i = 0; i < placed.Count; i++)
+                matches[i] = placed[i] == null ? -1 : Keep(Match(placedSlots[i]), kept);
+            for (int i = 0; i < placed.Count; i++)
+                if (placed[i] != null && matches[i] < 0) matches[i] = Keep(Moved(placedSlots[i], kept), kept);
+
             for (int i = placed.Count - 1; i >= 0; i--)
             {
-                int index = placed[i] == null ? -1 : Match(placedSlots[i]);
-                if (index < 0 || kept[index] || !Claim(index))
+                int index = matches[i];
+                if (index < 0 || !Claim(index))
                 {
                     RemoveAt(i);
                     continue;
                 }
-                kept[index] = true;
-                if (resetup || !placed[i].IsSetUp) Place(placed[i], Slots[index]);
+                bool moved = !Same(placedSlots[i], Slots[index]);
+                placedSlots[i] = Slots[index].Copy();
+                if (resetup || moved || !placed[i].IsSetUp) Place(placed[i], Slots[index]);
+                Show(placed[i], Slots[index]);
             }
 
             for (int i = 0; i < Slots.Count; i++)
@@ -127,12 +136,32 @@ namespace CrabSystem
         int Match(BaySlot slot)
         {
             for (int i = 0; i < Slots.Count; i++)
+                if (Same(Slots[i], slot)) return i;
+            return -1;
+        }
+
+        // A placed Bay whose slot moved or turned: the first unclaimed slot of the same Bay takes it, so it is
+        // repositioned with its contents rather than replaced.
+        int Moved(BaySlot slot, bool[] kept)
+        {
+            for (int i = 0; i < Slots.Count; i++)
             {
                 BaySlot live = Slots[i];
-                if (live.bay == slot.bay && live.cell == slot.cell && live.turns == slot.turns) return i;
+                if (kept[i] || live.bay != slot.bay) continue;
+                if (live.bay.terrain && live.turns != 0) continue;
+                return i;
             }
             return -1;
         }
+
+        static int Keep(int index, bool[] kept)
+        {
+            if (index < 0 || kept[index]) return -1;
+            kept[index] = true;
+            return index;
+        }
+
+        static bool Same(BaySlot a, BaySlot b) => a.bay == b.bay && a.cell == b.cell && a.turns == b.turns;
 
         bool Valid(int index)
         {
@@ -181,6 +210,12 @@ namespace CrabSystem
             placed.Add(bay);
             placedSlots.Add(Slots[index].Copy());
             Place(bay, Slots[index]);
+            Show(bay, Slots[index]);
+        }
+
+        static void Show(Bay bay, BaySlot slot)
+        {
+            if (bay.gameObject.activeSelf == slot.hidden) bay.gameObject.SetActive(!slot.hidden);
         }
 
         // The Bay turns about its south-west pivot, so the origin is shifted to land its footprint on its cells.

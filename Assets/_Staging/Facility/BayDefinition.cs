@@ -13,6 +13,9 @@ namespace CrabSystem
         public string displayName;
         [TextArea] public string tests;
 
+        [Tooltip("Free text, such as VFX, Combat or Terrain. The Facility map can colour and filter by it.")]
+        public string group;
+
         [Tooltip("Facility cells covered, east by north. 1 x 1 is one cell; 2 x 2 is four.")]
         public Vector2Int span = Vector2Int.one;
 

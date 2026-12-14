@@ -76,9 +76,18 @@ namespace CrabSystem
         {
             if (generated == null) generated = transform.Find(GeneratedName);
             if (generated == null) return;
-            if (Application.isPlaying) Destroy(generated.gameObject);
-            else DestroyImmediate(generated.gameObject);
+            // The GridBox meshes are made per Setup, so they go with the pieces (found by search, as they outlive a reload).
+            foreach (MeshFilter filter in generated.GetComponentsInChildren<MeshFilter>(true))
+                if (filter.sharedMesh != null && filter.sharedMesh.name == GridBox.MeshName) Discard(filter.sharedMesh);
+            Discard(generated.gameObject);
             generated = null;
+        }
+
+        static void Discard(Object target)
+        {
+            if (target == null) return;
+            if (Application.isPlaying) Destroy(target);
+            else DestroyImmediate(target);
         }
 
         void BuildRims(Vector2Int size, int floor, int depth)
@@ -114,7 +123,7 @@ namespace CrabSystem
 
                 Flight(i, new Vector3(westEnd, bottom, lane), run, rise, east);
                 float landingX = east ? westEnd + run : rim;
-                Piece($"Landing {i + 1}", new Vector3(landingX, floor, lane), new Vector3(Landing, top - floor, lanes * RampWidth), layout.floorMaterial);
+                Piece($"Landing {i + 1}", new Vector3(landingX, floor, lane), new Vector3(Landing, top - floor, lanes * RampWidth), RampMaterial);
             }
         }
 
@@ -125,13 +134,13 @@ namespace CrabSystem
             float pitch = Mathf.Atan2(rise, run) * Mathf.Rad2Deg;
             Block(holder, new Vector3(run, rise, RampWidth) * 0.5f,
                 new Vector3(Mathf.Sqrt(run * run + rise * rise), RampThickness, RampWidth),
-                east ? pitch : -pitch, layout.floorMaterial);
+                east ? pitch : -pitch, RampMaterial, corner);
         }
 
         void Piece(string name, Vector3 corner, Vector3 size, Material material)
         {
             Transform holder = Claim(name, corner, size);
-            Block(holder, size * 0.5f, size, 0f, material);
+            Block(holder, size * 0.5f, size, 0f, material, corner);
         }
 
         // A generated GridPiece at a Bay-local corner. Fractional heights claim the whole metre above them.
@@ -149,16 +158,21 @@ namespace CrabSystem
             return holder.transform;
         }
 
-        void Block(Transform parent, Vector3 centre, Vector3 scale, float pitch, Material material)
+        Material RampMaterial => layout.rampMaterial != null ? layout.rampMaterial : layout.floorMaterial;
+
+        // A box with UVs in Bay metres (GridBox), so grid textures keep 1 m squares on every face.
+        void Block(Transform parent, Vector3 centre, Vector3 size, float pitch, Material material, Vector3 uvOrigin)
         {
-            GameObject block = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            block.hideFlags = HideFlags.DontSave;
+            var block = new GameObject("Block") { hideFlags = HideFlags.DontSave };
             block.layer = layer;
             block.transform.SetParent(parent, false);
             block.transform.localPosition = centre;
             block.transform.localRotation = Quaternion.Euler(0f, 0f, pitch);
-            block.transform.localScale = scale;
-            if (material != null) block.GetComponent<Renderer>().sharedMaterial = material;
+
+            block.AddComponent<MeshFilter>().sharedMesh = GridBox.Build(size, uvOrigin);
+            MeshRenderer renderer = block.AddComponent<MeshRenderer>();
+            if (material != null) renderer.sharedMaterial = material;
+            block.AddComponent<BoxCollider>().size = size;
         }
 
         // In play the Bay works on its own copy of the TerrainData, so digging in a spun-up Bay never touches the asset.

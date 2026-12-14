@@ -16,8 +16,8 @@ MonoBehaviour:
   displayName: Commons
   tests: Default weather. Spawn, Sloana, the tutorial and a vendor.
   span: {x: 2, y: 2}
-  depth: 4
-  ramp: 1
+  depth: 8
+  ramp: 0
   terrain: 0
   terrainHeight: 4
   colour: {r: 0.85, g: 0.85, b: 0.8, a: 1}
