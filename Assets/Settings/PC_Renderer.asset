@@ -192,7 +192,8 @@ MonoBehaviour:
   - {fileID: -8733817837405075328}
   - {fileID: 3755708847236184937}
   - {fileID: 8350339957994455432}
-  m_RendererFeatureMap: ad6b866f10d7b46cff17f4c27b60a9cd425941a18d2679f694dad0942fc1a9c82fec4cd18b4533bd950a8d413a6f683a640125a3bfb134a46edb5692cdbb73ca8008805cf33ecb8669fb4d474cf51e3488810226f35de273l
+  - {fileID: 6840826729423103660}
+  m_RendererFeatureMap: ad6b866f10d7b46cff17f4c27b60a9cd425941a18d2679f694dad0942fc1a9c82fec4cd18b4533bd950a8d413a6f683a640125a3bfb134a46edb5692cdbb73ca8008805cf33ecb8669fb4d474cf51e3488810226f35de273ace64289aa7fef5el
   xrSystemData: {fileID: 0}
   postProcessData: {fileID: 11400000, guid: 41439944d30ece34e96484bdb6645b55, type: 2}
   m_AssetVersion: 3
@@ -433,6 +434,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ZLZ.AnimeShader.ZLZ_AnimeToneMappingFeature
   m_Active: 1
   InjectionPoint: 600
+--- !u!114 &6840826729423103660
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f656a7f416f661abaa30993ce5f084a, type: 3}
+  m_Name: AnimeScreenFeature
+  m_EditorClassIdentifier: Assembly-CSharp::AnimeScreenFeature
+  m_Active: 1
+  shader: {fileID: 4800000, guid: 9d2de859b3f429525abe262d4abfae2b, type: 3}
+  injectionPoint: 550
 --- !u!114 &7833122117494664109
 MonoBehaviour:
   m_ObjectHideFlags: 1
