@@ -57,6 +57,10 @@ Shader "NinjaGame/ToonOutlinePost"
             // Grass writes its ID plus blade height × this (StylizedGrass DepthNormals).
             #define GrassIdBand 0.2
 
+            // Effects that must hide lines behind them without getting lines of their own (the modelled fire)
+            // write this ID. Any of the five samples carrying it clears the edge.
+            #define NoLineId 0.995
+
             TEXTURE2D(_GrassNoise);
 
             float SoftEdge(float threshold, float gradient)
@@ -182,6 +186,7 @@ Shader "NinjaGame/ToonOutlinePost"
                 // collecting fussy linework instead of turning into a scribble.
                 float fade = 1.0 - saturate((centerDepth - _FadeStart) / max(_FadeEnd - _FadeStart, 1e-4));
                 edge *= fade;
+                edge *= 1.0 - step(NoLineId, max(ic, max(max(i0, i1), max(i2, i3))));
 
                 half3 lineColor = lerp(_OutlineColor.rgb, source.rgb * _SurfaceDarkness, _ColorFromSurface);
                 return half4(lerp(source.rgb, lineColor, edge * _OutlineColor.a), source.a);

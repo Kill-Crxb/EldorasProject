@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de6cc46a008639216ad88113697e9ba7, type: 3}
+  m_Name: Fire_Fireball_Burn
+  m_EditorClassIdentifier: Assembly-CSharp::CrabSystem.FlameProfile
+  spawnRate: 45
+  lifetime: 0.45
+  baseHeight: 0
+  riseSpeed: 0.3
+  startRadius: {x: 0.35, y: 0.5}
+  endRadius: 0.05
+  spread: 0.2
+  sway: 0.05
+  swayFrequency: 1.5
+  eraserRate: 6
+  eraserLifetime: 0.5
+  eraserHeight: 0.05
+  eraserJitter: 0.3
+  eraserRise: 0.6
+  eraserSide: 0.3
+  eraserDrift: 0.15
+  eraserRadius: 0.14
+  eraseStrength: 1.5
+  coreColor: {r: 1, g: 0.96, b: 0.75, a: 1}
+  bodyColor: {r: 1, g: 0.62, b: 0.12, a: 1}
+  rimColor: {r: 0.9, g: 0.22, b: 0.05, a: 1}
+  coreStep: 2.2
+  bodyStep: 0.9
+  rimStep: 0.35
+  coreGlow: 1.5
+  bodyGlow: 0.3
+  topFade: 0.5
+  pixelCells: 0
+  aspect: 0.6
+  spawnPerMetre: 10
+  wind: 0.9
+  windDrag: 1.5
+  buoyancy: 1.5
+  stretch: 0.8
+  tip: 0.5
+  noiseAmount: 0.35
+  noiseScale: 3.5
+  noiseSpeed: 4
+  warpAmount: 0.18
+  erode: 0.6
+  burnTexture: {fileID: 2800000, guid: 786d131360f54f9458ec4a9ea398cb6e, type: 3}
+  burnTextureScale: 0.25
+  frameRate: 0
+  burstFrameRate: 0
+  burstHold: 0.2
+  burstCount: 45
+  burstSpeed: 3.5
+  lightIntensity: 4
+  lightRange: 5
+  lightFlicker: 0.35
+  lightFlickerSpeed: 7
+  emberRate: 10
+  emberLifetime: 1.1
+  emberRise: 1.3
+  emberSize: 0.022
+  emberSpread: 0.35
+  voxelResolution: 32
+  marchSteps: 40
+  surfaceDepth: 0.12
+  facingCore: 0.75
+  facingBody: 0.4
+  facingFlicker: 0.15
+  columns: 8
+  rows: 4
+  fps: 16
+  frameSize: 128

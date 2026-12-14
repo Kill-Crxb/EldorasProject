@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de6cc46a008639216ad88113697e9ba7, type: 3}
+  m_Name: Fire_Sun
+  m_EditorClassIdentifier: Assembly-CSharp::CrabSystem.FlameProfile
+  spawnRate: 36
+  lifetime: 0.9
+  baseHeight: 0.12
+  riseSpeed: 0.85
+  startRadius: {x: 0.14, y: 0.2}
+  endRadius: 0.03
+  spread: 0.08
+  sway: 0.06
+  swayFrequency: 1.5
+  eraserRate: 10
+  eraserLifetime: 0.5
+  eraserHeight: 0.3
+  eraserJitter: 0.25
+  eraserRise: 1.2
+  eraserSide: 0.3
+  eraserDrift: 0.15
+  eraserRadius: 0.14
+  eraseStrength: 1.5
+  coreColor: {r: 1, g: 0.96, b: 0.75, a: 1}
+  bodyColor: {r: 1, g: 0.62, b: 0.12, a: 1}
+  rimColor: {r: 0.9, g: 0.22, b: 0.05, a: 1}
+  coreStep: 2.2
+  bodyStep: 0.9
+  rimStep: 0.35
+  topFade: 0.5
+  pixelCells: 0
+  aspect: 0.6
+  columns: 8
+  rows: 4
+  fps: 16
+  frameSize: 128

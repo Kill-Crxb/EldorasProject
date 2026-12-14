@@ -1,0 +1,39 @@
+// Real-3D fire, step one: fill a density grid over the fire's bounds from its flame ellipsoids (the same circles
+// the projected take uses: centre, radius, travel axis, stretch). Erasers weigh negative. Crab/ModelledFireRaymarch
+// then marches through the grid.
+
+#pragma kernel Splat
+
+#define BLOB_SLOTS 128
+
+RWTexture3D<float> _Density;
+float4 _Blobs[BLOB_SLOTS];     // centre, radius (negative = eraser)
+float4 _BlobAxes[BLOB_SLOTS];  // unit travel direction, stretch (1 = round)
+float _BlobCount;
+float _EraseStrength;
+float4 _BoundsMin;
+float4 _BoundsSize;
+float _Resolution;
+
+float Ellipsoid(float3 p, float4 blob, float4 axis)
+{
+    float3 offset = p - blob.xyz;
+    offset += axis.xyz * dot(offset, axis.xyz) * (1.0 / max(axis.w, 1.0) - 1.0);
+    float radius = abs(blob.w);
+    float q = saturate(1.0 - dot(offset, offset) / max(radius * radius, 1e-5));
+    return q * q * (blob.w > 0 ? 1.0 : -_EraseStrength);
+}
+
+[numthreads(4, 4, 4)]
+void Splat(uint3 id : SV_DispatchThreadID)
+{
+    if (any(id >= (uint)_Resolution)) return;
+
+    float3 p = _BoundsMin.xyz + (id + 0.5) / _Resolution * _BoundsSize.xyz;
+    float density = 0;
+    int count = (int)_BlobCount;
+    for (int i = 0; i < count; i++)
+        density += Ellipsoid(p, _Blobs[i], _BlobAxes[i]);
+
+    _Density[id] = density;
+}
