@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa79fd724ee7fe42e881bcde51eedcf1, type: 3}
+  m_Name: Bay_SmokeHybrid
+  m_EditorClassIdentifier: Assembly-CSharp::CrabSystem.BayDefinition
+  bayId: smoke_hybrid
+  displayName: Smoke Hybrid
+  tests: The old smoke's lit 3D spheres with the explosion smoke's colours and dissolve. Four takes, smooth timing.
+  span: {x: 2, y: 2}
+  depth: 3
+  ramp: 1
+  terrain: 0
+  terrainHeight: 3
+  colour: {r: 0.5, g: 0.48, b: 0.5, a: 1}
+  prefab: {fileID: 4806794325893841396, guid: e558958e37da98b7da537b5586354cbf, type: 3}

@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa79fd724ee7fe42e881bcde51eedcf1, type: 3}
+  m_Name: Bay_SmokeMorph
+  m_EditorClassIdentifier: Assembly-CSharp::CrabSystem.BayDefinition
+  bayId: smoke_morph
+  displayName: Smoke Morph
+  tests: The Hybrid smoke with procedurally morphed puffs (lumps, squash and stretch) so they read less uniform. Four takes, smooth timing.
+  span: {x: 2, y: 2}
+  depth: 3
+  ramp: 1
+  terrain: 0
+  terrainHeight: 3
+  colour: {r: 0.52, g: 0.48, b: 0.52, a: 1}
+  prefab: {fileID: 4721243487957462394, guid: 076971a907258e2358ffd54914660515, type: 3}

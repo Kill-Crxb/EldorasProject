@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 484d33069f39a959abe3abcb920715ed, type: 3}
+  m_Name: Smoke_Bomb
+  m_EditorClassIdentifier: Assembly-CSharp::CrabSystem.SmokeProfile
+  spawnRate: 0
+  emitSpeed: 0.4
+  spawnSpread: 0.3
+  burstCount: 30
+  burstSpeed: 5
+  burstInterval: 6
+  lifetime: 4.5
+  lifeJitter: 0.3
+  startRadius: {x: 0.45, y: 0.7}
+  endRadius: {x: 1.2, y: 1.8}
+  growthPower: 3.5
+  fadeOut: 0.3
+  spinSpeed: {x: 20, y: 60}
+  riseSpeed: 0.35
+  wind: {x: 0, y: 0, z: 0}
+  drag: 2.5
+  cohesion: 0.5
+  overlap: 0.35
+  push: 0.5
+  stick: 0.25
+  stickRange: 0.4
+  packPasses: 2
+  noiseAmount: 0.18
+  noiseCells: 2.2
+  noiseChurn: 0.3
+  erosion: 0.25
+  erosionCells: 2.5
+  lightColor: {r: 0.96, g: 0.96, b: 0.98, a: 1}
+  midColor: {r: 0.74, g: 0.76, b: 0.82, a: 1}
+  shadowColor: {r: 0.47, g: 0.49, b: 0.58, a: 1}
+  lightStep: 0.35
+  shadowStep: -0.2
+  edge: 0.3
+  outlines: 1
+  fogColor: {r: 0.84, g: 0.86, b: 0.9, a: 1}
+  fogInflate: 1.6
+  fogDensity: 2.5
+  fogBands: 3
+  fogOpacity: 0.7
+  voxelResolution: 48
+  marchSteps: 48

@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa79fd724ee7fe42e881bcde51eedcf1, type: 3}
+  m_Name: Bay_Smoke
+  m_EditorClassIdentifier: Assembly-CSharp::CrabSystem.BayDefinition
+  bayId: smoke
+  displayName: Smoke
+  tests: 'Big anime smoke grenade, spheres in fog with softer joins: a main body sunk in the ground, satellites settled round it, small ones stacked on top, coming loose and fading as it dies. Four variants.'
+  span: {x: 2, y: 2}
+  depth: 3
+  ramp: 1
+  terrain: 0
+  terrainHeight: 3
+  colour: {r: 0.62, g: 0.64, b: 0.72, a: 1}
+  prefab: {fileID: 566670519427355728, guid: 546fb8f16f7c51d6888c882d6fcf1a0b, type: 3}

@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 484d33069f39a959abe3abcb920715ed, type: 3}
+  m_Name: Smoke_Column_BigBody
+  m_EditorClassIdentifier: Assembly-CSharp::CrabSystem.SmokeProfile
+  spawnRate: 1.2
+  emitSpeed: 0.2
+  spawnSpread: 0.25
+  burstCount: 0
+  burstSpeed: 4
+  burstInterval: 0
+  lifetime: 8
+  lifeJitter: 0.25
+  startRadius: {x: 0.35, y: 0.45}
+  endRadius: {x: 1.1, y: 1.3}
+  sizeVariants:
+  - 0.45
+  - 0.3
+  mainEvery: 2
+  growthPower: 2
+  fadeOut: 0.25
+  spinSpeed: {x: 6, y: 18}
+  riseSpeed: 0.5
+  wind: {x: 0.2, y: 0, z: 0}
+  drag: 1.2
+  cohesion: 0.1
+  overlap: 0.25
+  push: 2.5
+  stick: 1
+  stickRange: 0.4
+  merge: 0.2
+  noiseAmount: 0.04
+  noiseCells: 1.3
+  noiseShading: 0
+  noiseChurn: 0.12
+  erosion: 0.25
+  erosionCells: 2.5
+  lightColor: {r: 0.96, g: 0.96, b: 0.98, a: 1}
+  midColor: {r: 0.74, g: 0.76, b: 0.82, a: 1}
+  shadowColor: {r: 0.47, g: 0.49, b: 0.58, a: 1}
+  lightStep: 0.35
+  shadowStep: -0.2
+  edge: 0.3
+  outlines: 1
+  fogColor: {r: 0.84, g: 0.86, b: 0.9, a: 1}
+  fogInflate: 1.6
+  fogDensity: 2.5
+  fogBands: 3
+  fogOpacity: 0.7
+  voxelResolution: 48
+  marchSteps: 48

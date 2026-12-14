@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa79fd724ee7fe42e881bcde51eedcf1, type: 3}
+  m_Name: Bay_SmokePillar
+  m_EditorClassIdentifier: Assembly-CSharp::CrabSystem.BayDefinition
+  bayId: smoke_pillar
+  displayName: Smoke Pillar
+  tests: 'The drawn smoke pillar loop: a chain of puffs rising and growing up a column, held on 3s. As a plume on the Double grenade, and as a pillar of its own (standing, trailing, smooth). Each with its retimed twin behind it.'
+  span: {x: 2, y: 4}
+  depth: 6
+  ramp: 1
+  terrain: 0
+  terrainHeight: 6
+  colour: {r: 0.58, g: 0.6, b: 0.72, a: 1}
+  prefab: {fileID: 5185519201540687676, guid: 681e140b710edbeb1bf5c541b96ce74a, type: 3}
