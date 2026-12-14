@@ -53,7 +53,7 @@ namespace CrabSystem
         private static ControllerBrain FindPlayer()
         {
             foreach (ControllerBrain brain in FindObjectsByType<ControllerBrain>())
-                if (brain.IsPlayer) return brain;
+                if (brain.IsLocal) return brain;
             return null;
         }
     }

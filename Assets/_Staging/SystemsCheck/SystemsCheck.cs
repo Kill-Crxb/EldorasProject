@@ -75,7 +75,7 @@ namespace CrabSystem
             ResourceSystem resources = brain.GetModule<ResourceSystem>();
             if (resources != null) resources.OnResourceChanged += (def, value) => Pool(who, def, value);
 
-            if (!brain.IsPlayer) return;
+            if (!brain.IsLocal) return;
             WatchPlayer(brain, resources);
         }
 

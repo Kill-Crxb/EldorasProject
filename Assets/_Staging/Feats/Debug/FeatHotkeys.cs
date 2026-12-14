@@ -47,7 +47,7 @@ namespace CrabSystem
         {
             foreach (ControllerBrain brain in FindObjectsByType<ControllerBrain>())
             {
-                if (brain.IsPlayer) return brain.GetComponentInChildren<FeatModule>();
+                if (brain.IsLocal) return brain.GetComponentInChildren<FeatModule>();
             }
 
             Debug.LogWarning("[FeatHotkeys] No player brain in the scene.");

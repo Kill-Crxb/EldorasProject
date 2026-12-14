@@ -90,9 +90,8 @@ public class JuiceModule : MonoBehaviour, IBrainModule
     private bool parryPending;
     private bool deathPending;
 
-    // The one place "is this my character" is decided. Single local player until netcode; with
-    // FishNet this becomes the ownership check.
-    private bool IsLocal => brain != null && brain.IsPlayer;
+    // The one place "is this my character" is read; brain.IsLocal becomes the ownership check with netcode.
+    private bool IsLocal => brain != null && brain.IsLocal;
 
     public void Initialize(ControllerBrain controllerBrain)
     {

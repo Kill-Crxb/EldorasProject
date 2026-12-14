@@ -85,7 +85,7 @@ public class WallRunDebugger : MonoBehaviour
     {
         foreach (ControllerBrain brain in FindObjectsByType<ControllerBrain>())
         {
-            if (!brain.IsPlayer) continue;
+            if (!brain.IsLocal) continue;
 
             handler = brain.GetComponentInChildren<ParkourLocomotionHandler>(true);
             assistant = brain.GetModule<ParkourAssistant>();

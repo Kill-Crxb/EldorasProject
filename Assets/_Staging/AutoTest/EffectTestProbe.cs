@@ -448,7 +448,7 @@ namespace CrabSystem
         {
             foreach (ControllerBrain candidate in FindObjectsByType<ControllerBrain>())
             {
-                if (candidate.IsPlayer) return candidate;
+                if (candidate.IsLocal) return candidate;
             }
             return null;
         }

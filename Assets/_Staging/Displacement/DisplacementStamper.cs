@@ -22,7 +22,7 @@ public class DisplacementStamper : MonoBehaviour
     float speed;
 
     public float Radius => radius;
-    public bool IsPlayer => brain != null && brain.IsPlayer;
+    public bool IsLocal => brain != null && brain.IsLocal;
 
     void Awake()
     {

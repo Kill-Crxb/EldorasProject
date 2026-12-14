@@ -181,7 +181,7 @@ public class DisplacementMap : MonoBehaviour
         var movers = DisplacementStamper.Active;
         for (int i = 0; i < movers.Count; i++)
         {
-            if (movers[i].IsPlayer) return movers[i].transform.position;
+            if (movers[i].IsLocal) return movers[i].transform.position;
         }
         return transform.position;
     }

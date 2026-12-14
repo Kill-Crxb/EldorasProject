@@ -39,9 +39,9 @@ public class ScreenFXRig : MonoBehaviour
         ControllerBrain brain = GetComponentInParent<ControllerBrain>();
         movement = brain != null ? brain.Movement : null;
 
-        // The one "is this mine" check here; JuiceModule.IsLocal is the other. Both become the
-        // ownership check with netcode.
-        bool local = brain != null && brain.IsPlayer;
+        // The one "is this mine" check here; JuiceModule.IsLocal is the other. Both read brain.IsLocal,
+        // which becomes the ownership check with netcode.
+        bool local = brain != null && brain.IsLocal;
 
         if (speedVolume != null) speedVolume.gameObject.SetActive(local);
         if (pulseVolume != null) pulseVolume.gameObject.SetActive(local);
