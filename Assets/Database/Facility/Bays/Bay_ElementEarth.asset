@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa79fd724ee7fe42e881bcde51eedcf1, type: 3}
+  m_Name: Bay_ElementEarth
+  m_EditorClassIdentifier: Assembly-CSharp::CrabSystem.BayDefinition
+  bayId: element_earth
+  displayName: Element Earth
+  tests: 'Earth magic: two takes each of a projectile (front), an AOE (middle) and a buff (back), looping. Pick a take per row.'
+  span: {x: 2, y: 2}
+  depth: 3
+  ramp: 1
+  terrain: 0
+  terrainHeight: 3
+  colour: {r: 1, g: 0.805, b: 0.5775, a: 1}
+  prefab: {fileID: 5546154033283313882, guid: 69595c635eb3868f881d8e39d87e7202, type: 3}
