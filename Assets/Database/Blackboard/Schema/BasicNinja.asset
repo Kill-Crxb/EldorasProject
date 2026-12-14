@@ -260,3 +260,21 @@ MonoBehaviour:
     defaultBool: 0
     defaultFloat: 0
     defaultInt: 0
+  - keyName: AdhesionGranted
+    type: 0
+    description: Mana adhesion granted; boosts parkour skill while up (a status raises it)
+    defaultBool: 0
+    defaultFloat: 0
+    defaultInt: 0
+  - keyName: IsWallRunning
+    type: 0
+    description: Wall running (ParkourLocomotionHandler)
+    defaultBool: 0
+    defaultFloat: 0
+    defaultInt: 0
+  - keyName: IsHanging
+    type: 0
+    description: Hanging on a ledge (ParkourLocomotionHandler)
+    defaultBool: 0
+    defaultFloat: 0
+    defaultInt: 0
