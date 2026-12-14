@@ -11,6 +11,8 @@ using UnityEngine.Rendering;
 // The density field, centre and heightmap are also published as globals, so
 // Crab/GroundFogVolume (drawn by VolumeFogFeature) can raymarch the same fog in
 // 3D. Untick Draw Shells to keep the field running for it without the shells.
+// The look the two share (shape, shading, stir, terrain mask) is published from this
+// material too, under the same names, so one set of sliders drives both.
 [ExecuteAlways]
 public class GroundFogRenderer : MonoBehaviour
 {
@@ -36,6 +38,14 @@ public class GroundFogRenderer : MonoBehaviour
     static readonly int TerrainOriginId = Shader.PropertyToID("_FogTerrainOrigin");
     static readonly int TerrainSizeId = Shader.PropertyToID("_FogTerrainSize");
     static readonly int CapBaseYId = Shader.PropertyToID("_FogCapBaseY");
+    // Crab/GroundFogVolume leaves these out of its Properties, so it reads the globals.
+    static readonly int[] SharedFloatIds = ToIds(
+        "_Thickness", "_BaseOffset",
+        "_Coverage", "_Billow", "_EdgeSoftness", "_Bands", "_Opacity",
+        "_LightTint", "_BottomShade", "_SelfShadow", "_SelfShadowReach", "_LitThreshold", "_LitSoftness",
+        "_StirCarve", "_StirPush", "_StirSwirl",
+        "_HeightCapOn", "_HeightCap", "_HeightCapFade", "_SlopeMaskOn", "_MaxSlope", "_SlopeFade");
+    static readonly int[] SharedColorIds = ToIds("_LitColor", "_ShadeColor");
     static readonly int LayerCountId = Shader.PropertyToID("_LayerCount");
     static readonly int NoiseScaleId = Shader.PropertyToID("_NoiseScale");
     static readonly int WarpId = Shader.PropertyToID("_Warp");
@@ -87,6 +97,7 @@ public class GroundFogRenderer : MonoBehaviour
         DispatchDensity(centreAndExtent);
         Publish(FogCentreId, centreAndExtent);
         Publish(CapBaseYId, heightCapAnchor != null ? heightCapAnchor.position.y : 0f);
+        PublishSharedLook();
         if (!drawShells) return;
 
         var rp = new RenderParams(fogMaterial)
@@ -117,6 +128,23 @@ public class GroundFogRenderer : MonoBehaviour
 
         int groups = Mathf.CeilToInt(res / 8f);
         densityCompute.Dispatch(0, groups, groups, 1);
+    }
+
+    // Globals only: the shells keep reading their own material.
+    void PublishSharedLook()
+    {
+        foreach (int id in SharedFloatIds)
+            Shader.SetGlobalFloat(id, fogMaterial.GetFloat(id));
+        foreach (int id in SharedColorIds)
+            Shader.SetGlobalColor(id, fogMaterial.GetColor(id));
+    }
+
+    static int[] ToIds(params string[] names)
+    {
+        var ids = new int[names.Length];
+        for (int i = 0; i < names.Length; i++)
+            ids[i] = Shader.PropertyToID(names[i]);
+        return ids;
     }
 
     Vector3 SnappedCentre()
